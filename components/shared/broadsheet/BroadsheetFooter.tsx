@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import StaffLoginMenu from './StaffLoginMenu';
 
 export type BroadsheetFooterProps = {
   brand?: string;
@@ -16,12 +17,11 @@ const DEFAULT_POLICIES: PolicyLink[] = [
   { href: '/cookies', label: 'Cookies' },
   { href: '/security', label: 'Security' },
   { href: '/status', label: 'Status' },
-  { href: '/seller-review', label: 'Staff Login' },
 ];
 
 /**
  * BroadsheetFooter — ink-900 footer with gold double top rule.
- * Top row: compact site links, including the staff sign-in entry point.
+ * Top row: compact site links + Staff Login dropdown (RWASSIWOS & Seller Review).
  * Bottom row: brand + copyright.
  */
 export default function BroadsheetFooter({
@@ -29,12 +29,13 @@ export default function BroadsheetFooter({
   copyright,
   showLocation = true,
 }: BroadsheetFooterProps) {
+  const visiblePolicies = DEFAULT_POLICIES.filter(
+    (p) => showLocation || p.href !== '/locations/yankton',
+  );
   return (
     <footer className="bs-footer">
       <nav className="bs-footer__policies" aria-label="Footer navigation">
-        {DEFAULT_POLICIES.filter(
-          (p) => showLocation || p.href !== '/locations/yankton',
-        ).map((p, i) => (
+        {visiblePolicies.map((p, i) => (
           <React.Fragment key={p.href}>
             {i > 0 && (
               <span className="bs-footer__sep" aria-hidden="true">
@@ -46,6 +47,10 @@ export default function BroadsheetFooter({
             </Link>
           </React.Fragment>
         ))}
+        <span className="bs-footer__sep" aria-hidden="true">
+          ·
+        </span>
+        <StaffLoginMenu />
       </nav>
       <div className="bs-footer__inner">
         <span className="bs-footer__brand">{brand}</span>

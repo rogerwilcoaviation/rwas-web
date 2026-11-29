@@ -98,9 +98,12 @@ export default function Home() {
                 </a>
               </div>
               <div className="bs-toc__row">
-                <a href="/work-order-system/">
-                  <span>Work Order Login</span>
-                  <span className="bs-toc__pg">Portal &rarr;</span>
+                <a
+                  href="https://qmx.rogerwilcoaviation.com/portal"
+                  rel="noopener noreferrer"
+                >
+                  <span>Customer Portal</span>
+                  <span className="bs-toc__pg">RWASSIWOS &rarr;</span>
                 </a>
               </div>
             </Specimen>
@@ -109,17 +112,6 @@ export default function Home() {
               &ldquo;Don&rsquo;t fly single-pilot, Roger Wilco is your trusted
               copilot&rdquo;
             </p>
-
-            <aside className="bs-ad" aria-label="RWAS Work Order System access">
-              <div className="bs-ad__kicker">Secure Access</div>
-              <h3 className="bs-ad__title">RWAS Work Order System</h3>
-              <p className="bs-ad__sub">
-                Customer portal and employee workbench
-              </p>
-              <a className="bs-ad__cta" href="/work-order-system/">
-                Open Portal
-              </a>
-            </aside>
 
             {/* Papa-Alpha Depot boxed ad */}
             <aside

@@ -1926,6 +1926,64 @@ body {
   color: var(--gold-700);
   opacity: 0.7;
 }
+.broadsheet .bs-staff-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.broadsheet .bs-staff-menu__trigger {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.broadsheet .bs-staff-menu__popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 240px;
+  background: var(--ink-900, #0f1418);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  padding: 6px;
+  display: grid;
+  gap: 4px;
+  z-index: 40;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.broadsheet .bs-staff-menu__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  text-decoration: none;
+  color: var(--cream);
+  border-radius: 3px;
+}
+.broadsheet .bs-staff-menu__item:hover,
+.broadsheet .bs-staff-menu__item:focus-visible {
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--gold-light);
+  outline: none;
+}
+.broadsheet .bs-staff-menu__title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.broadsheet .bs-staff-menu__sub {
+  font-size: 11px;
+  opacity: 0.78;
+}
 
 /* Policy-page content cards (Terms, Privacy) — cream specimen look */
 .broadsheet .policy-card {
