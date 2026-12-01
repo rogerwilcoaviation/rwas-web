@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { deferUntilIdle } from './deferUntilIdle';
 
-const JERRY_WIDGET_SRC = '/jerry-widget.js?v=20261101-account-linked';
+const JERRY_WIDGET_SRC = '/jerry-widget.js?v=20261130-expert-v1';
 
 export default function DeferredJerryWidget() {
   useEffect(() => {

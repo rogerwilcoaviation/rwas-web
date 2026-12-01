@@ -21,7 +21,7 @@ const strings = {
     'Keep guest conversation separate',
     'Attach this tab’s guest conversation to your account? It will be saved for 90 days after the last message.',
     'Account conversations expire 90 days after the last message. Exchange conversations are available to authorized administrators for troubleshooting. Deleting chat preserves independently saved drafts, listings, uploads and support records.',
-    'Guest chat stays in this tab. Sign in to save a conversation across devices.',
+    'Guest chat stays in this tab. Sign in to save a conversation across devices. Public chat replies may be processed by OpenAI; do not enter sensitive information.',
     'Delete this conversation? Saved drafts, listings, uploads and support records will remain.',
     'Conversation removed. Copy cleanup is pending; access is already blocked.',
     'Conversation deleted.',
@@ -32,6 +32,8 @@ const strings = {
     'A message is awaiting a result. Retry it before sending another.',
     'Send as a new request',
     'The earlier reply cannot be recovered from the response service. Resending starts a new request.',
+    'CAPTAIN JERRY IS THINKING…',
+    'Captain Jerry here. Ask about Garmin avionics & installations, NDT inspections, fiber laser fabrication, Papa-Alpha tools, maintenance, or RWAS shop logistics.',
   ],
   es: [
     'Conversaciones guardadas',
@@ -47,7 +49,7 @@ const strings = {
     'Mantenerla separada',
     '¿Adjuntar la conversación de esta pestaña a su cuenta? Se guardará durante 90 días desde el último mensaje.',
     'Las conversaciones caducan 90 días después del último mensaje. Los administradores autorizados pueden consultar las de Aviation Exchange para resolver problemas. Eliminar el chat conserva los borradores, anuncios, archivos y solicitudes de soporte guardados por separado.',
-    'El chat de visitante permanece en esta pestaña. Inicie sesión para guardar conversaciones entre dispositivos.',
+    'El chat de visitante permanece en esta pestaña. Inicie sesión para guardar conversaciones entre dispositivos. Las respuestas del chat público pueden ser procesadas por OpenAI; no ingrese información sensible.',
     '¿Eliminar esta conversación? Se conservarán los borradores, anuncios, archivos y solicitudes de soporte.',
     'Conversación retirada. La limpieza de copias está pendiente; el acceso ya está bloqueado.',
     'Conversación eliminada.',
@@ -58,6 +60,8 @@ const strings = {
     'Hay un mensaje pendiente. Reinténtelo antes de enviar otro.',
     'Enviar como nueva solicitud',
     'La respuesta anterior no se conserva en el servicio. Reenviar inicia una nueva solicitud.',
+    'EL CAPITÁN JERRY ESTÁ PENSANDO…',
+    'Aquí el Capitán Jerry. Pregunte sobre aviónica e instalaciones Garmin, ensayos no destructivos (NDT), fabricación con láser de fibra, herramientas Papa-Alpha, mantenimiento o logística del taller RWAS.',
   ],
   'pt-BR': [
     'Conversas salvas',
@@ -73,7 +77,7 @@ const strings = {
     'Manter separada',
     'Anexar a conversa desta aba à sua conta? Ela será salva por 90 dias após a última mensagem.',
     'As conversas expiram 90 dias após a última mensagem. Administradores autorizados podem consultar as conversas do Aviation Exchange para solucionar problemas. Excluir o chat preserva rascunhos, anúncios, arquivos e registros de suporte salvos separadamente.',
-    'O chat de visitante fica nesta aba. Entre para salvar conversas entre dispositivos.',
+    'O chat de visitante fica nesta aba. Entre para salvar conversas entre dispositivos. As respostas do chat público podem ser processadas pela OpenAI; não insira informações sensíveis.',
     'Excluir esta conversa? Rascunhos, anúncios, arquivos e registros de suporte serão preservados.',
     'Conversa removida. A limpeza das cópias está pendente; o acesso já está bloqueado.',
     'Conversa excluída.',
@@ -84,6 +88,8 @@ const strings = {
     'Uma mensagem aguarda resposta. Tente novamente antes de enviar outra.',
     'Enviar como nova solicitação',
     'A resposta anterior não é mantida no serviço. Reenviar inicia uma nova solicitação.',
+    'O CAPITÃO JERRY ESTÁ PENSANDO…',
+    'Aqui é o Capitão Jerry. Pergunte sobre aviônicos e instalações Garmin, ensaios não destrutivos (NDT), fabricação a laser de fibra, ferramentas Papa-Alpha, manutenção ou logística da oficina RWAS.',
   ],
 };
 const accountLabels = {
@@ -114,6 +120,7 @@ export async function mountJerryAccountChat({
   bubble,
   backdrop,
   initialContext,
+  renderMessage,
 }) {
   let initial = initialContext;
   try {
@@ -436,28 +443,61 @@ export async function mountJerryAccountChat({
               ],
         )
       : guests;
+    const waiting = recovery();
+    if (!context?.identity && messages.length === 0 && !waiting && !busy) {
+      const welcomeRow = text('div', '', 'jerry-widget-row assistant');
+      const welcomeMsg = text('div', '', 'jerry-widget-msg');
+      if (typeof renderMessage === 'function')
+        renderMessage(welcomeMsg, s(25));
+      else welcomeMsg.textContent = s(25);
+      welcomeRow.append(welcomeMsg);
+      chat.append(welcomeRow);
+    }
     for (const message of messages) {
       const row = text('div', '', 'jerry-widget-row ' + message.role);
-      row.append(text('div', message.content, 'jerry-widget-msg'));
+      const msgEl = text('div', '', 'jerry-widget-msg');
+      if (message.role === 'assistant' && typeof renderMessage === 'function')
+        renderMessage(msgEl, message.content);
+      else msgEl.textContent = message.content;
+      row.append(msgEl);
       chat.append(row);
     }
-    const waiting = recovery();
     if (waiting) {
-      if (!context?.identity) {
+      const alreadyShown =
+        context?.identity &&
+        turns.some(
+          (t) =>
+            t.id === waiting.id &&
+            t.input?.message === waiting.input?.message,
+        );
+      if (!context?.identity || !alreadyShown) {
         const row = text('div', '', 'jerry-widget-row user');
         row.append(text('div', waiting.input.message, 'jerry-widget-msg'));
         chat.append(row);
       }
-      if (waiting.needsNew) chat.append(text('p', s(23), 'jerry-account-note'));
-      const retry = text('button', s(waiting.needsNew ? 22 : 8), 'jerry-retry');
-      retry.onclick = () => void submit('', null, true);
-      chat.append(retry);
-      if (waiting.input.page !== path) {
-        retry.disabled = true;
-        const back = text('a', 'Return to the message’s original page');
-        back.href = waiting.input.page;
-        chat.append(back);
+      if (!busy) {
+        if (waiting.needsNew)
+          chat.append(text('p', s(23), 'jerry-account-note'));
+        const retry = text(
+          'button',
+          s(waiting.needsNew ? 22 : 8),
+          'jerry-retry',
+        );
+        retry.onclick = () => void submit('', null, true);
+        chat.append(retry);
+        if (waiting.input.page !== path) {
+          retry.disabled = true;
+          const back = text('a', 'Return to the message’s original page');
+          back.href = waiting.input.page;
+          chat.append(back);
+        }
       }
+    }
+    if (busy) {
+      const thinkingRow = text('div', '', 'jerry-widget-row assistant');
+      const thinkingEl = text('div', s(24), 'jerry-widget-msg jerry-thinking-msg');
+      thinkingRow.append(thinkingEl);
+      chat.append(thinkingRow);
     }
     const placeholder = text('option', s(0));
     placeholder.value = '';
@@ -749,6 +789,7 @@ export async function mountJerryAccountChat({
     const t = token();
     busy = true;
     send.disabled = true;
+    input.disabled = true;
     controller = new AbortController();
     const signal = controller.signal;
     errorBox.style.display = 'none';
@@ -761,6 +802,7 @@ export async function mountJerryAccountChat({
         createdAt: Date.now(),
       };
       put(key('pending:' + active.id), pending);
+      render();
     } else {
       guestRequest =
         retry && !waiting.needsNew
@@ -868,12 +910,12 @@ export async function mountJerryAccountChat({
           render();
         }
         fail(error);
-        render();
       }
     } finally {
       if (valid(t)) {
         busy = false;
         send.disabled = false;
+        input.disabled = false;
         controller = null;
         render();
       }

@@ -248,6 +248,15 @@ test('Pages gate is off by default and rejects CSRF, unknown inputs and invented
   assert.equal(
     (
       await handleJerry(
+        req({ operation: 'list', page: '/products/not-real', surface: 'public' }),
+        env,
+      )
+    ).status,
+    404,
+  );
+  assert.equal(
+    (
+      await handleJerry(
         req({
           operation: 'list',
           page: '/',

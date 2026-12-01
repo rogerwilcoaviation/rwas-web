@@ -7,6 +7,18 @@ import {
 } from '../../workers/aircraft-sale/jerry-protocol.mjs';
 import { pageKey, LANGUAGE_VERSION } from '../../lib/site-language.mjs';
 
+import { JERRY_KNOWLEDGE_CORPUS } from '../../lib/jerry-knowledge-data.mjs';
+
+const KNOWN_WEBSITE_PATHS = new Set(
+  JERRY_KNOWLEDGE_CORPUS.entries.map((entry) => {
+    try {
+      return new URL(entry.url).pathname.replace(/\/$/, '') || '/';
+    } catch {
+      return '';
+    }
+  }).filter(Boolean),
+);
+
 export async function handleJerry(request, env) {
   try {
     const url = new URL(request.url);
@@ -78,27 +90,33 @@ export async function handleJerry(request, env) {
             '.json',
         ),
       );
-      jerryAssert(
+      const knownDynamicRoute = KNOWN_WEBSITE_PATHS.has(path);
+      if (
         published.ok &&
-          (published.headers.get('Content-Type') || '').includes(
-            'application/json',
-          ),
-        404,
-        'This page is not in the published website catalog.',
-      );
-      const catalog = await published.json();
-      jerryAssert(
-        catalog.version === LANGUAGE_VERSION &&
-          Array.isArray(catalog.entries) &&
-          catalog.entries.length,
-        404,
-        'This page is not in the published website catalog.',
-      );
-      pageContext = catalog.entries
-        .map((entry) => entry.text)
-        .filter((value) => typeof value === 'string')
-        .join('\n')
-        .slice(0, 12000);
+        (published.headers.get('Content-Type') || '').includes(
+          'application/json',
+        )
+      ) {
+        const catalog = await published.json();
+        jerryAssert(
+          catalog.version === LANGUAGE_VERSION &&
+            Array.isArray(catalog.entries) &&
+            catalog.entries.length,
+          404,
+          'This page is not in the published website catalog.',
+        );
+        pageContext = catalog.entries
+          .map((entry) => entry.text)
+          .filter((value) => typeof value === 'string')
+          .join('\n')
+          .slice(0, 12000);
+      } else {
+        jerryAssert(
+          knownDynamicRoute,
+          404,
+          'This page is not in the published website catalog.',
+        );
+      }
     }
     const result = await env.SELLER_API.jerryWebsite({
       ...body,

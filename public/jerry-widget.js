@@ -255,13 +255,14 @@
         var gate = await gateResponse.json();
         if (gate.enabled !== false) {
           var accountChat = await import(
-            '/jerry-account-chat.mjs?v=20261101-account-linked'
+            '/jerry-account-chat.mjs?v=20261130-expert-v1'
           );
           if (
             await accountChat.mountJerryAccountChat({
               panel: panel,
               bubble: bubble,
               backdrop: backdrop,
+              renderMessage: renderMessage,
               initialContext: gateResponse.ok
                 ? gate
                 : {

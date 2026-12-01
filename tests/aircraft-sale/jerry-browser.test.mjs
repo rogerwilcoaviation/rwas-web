@@ -638,3 +638,48 @@ test('sign-out during an in-flight reply clears private rendering and late compl
       true,
     );
   }));
+
+test('guest chat shows view-only welcome, hides Retry while busy, renders safe links/bold, and escapes user markup', async () =>
+  fixture(async ({ f, page }) => {
+    f.signedIn(false);
+    let release, started;
+    const begun = new Promise((r) => {
+      started = r;
+    });
+    f.relay(async () => {
+      started();
+      await new Promise((r) => {
+        release = r;
+      });
+      return Response.json({
+        reply:
+          'Check **Panel Planner** at https://www.rogerwilcoaviation.com/panel-planner [Docs](https://www.rogerwilcoaviation.com/services)',
+      });
+    });
+    await open(page);
+    await page.getByText(/Garmin avionics & installations/i).waitFor();
+
+    const userInput = '<img src=x onerror=alert(1)> Ask about **NDT**';
+    await send(page, userInput);
+    await begun;
+    await page.getByText('CAPTAIN JERRY IS THINKING…', { exact: true }).waitFor();
+    assert.equal(
+      await page.getByRole('button', { name: 'Retry this message', exact: true }).count(),
+      0,
+    );
+    assert.equal(await page.locator('.jerry-widget-input input').isDisabled(), true);
+
+    release();
+    await page.locator('.jerry-widget-row.assistant a.jerry-message-link').first().waitFor();
+    const linkCount = await page.locator('.jerry-widget-row.assistant a.jerry-message-link').count();
+    assert.equal(linkCount, 2);
+    assert.equal(await page.locator('.jerry-widget-row.assistant strong').textContent(), 'Panel Planner');
+    // User text remains literal textContent (no <img> or <strong> parsed)
+    assert.equal(await page.locator('.jerry-widget-row.user img').count(), 0);
+    assert.equal(await page.locator('.jerry-widget-row.user strong').count(), 0);
+    // View-only greeting was never saved to sessionStorage
+    const stored = await page.evaluate(() =>
+      sessionStorage.getItem('rwas-jerry-v1:guest:exchange:history') || '',
+    );
+    assert.ok(!stored.includes('Garmin avionics & installations'));
+  }));
