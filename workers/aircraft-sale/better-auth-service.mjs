@@ -297,9 +297,7 @@ async function finishActiveMfaAttempt(ctx, result) {
 function requiresMfa(user, adminUserIds) {
   return (
     user.twoFactorEnabled === true ||
-    String(user.role || '')
-      .split(',')
-      .includes('admin') ||
+    administratorRole(user.role) ||
     adminUserIds.includes(user.id)
   );
 }

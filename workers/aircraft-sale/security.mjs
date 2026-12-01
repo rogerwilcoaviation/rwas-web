@@ -54,7 +54,7 @@ export async function securityProposal(state, issuer, operation) {
   const identityKey = await digest(issuer + '|' + operation.subject);
   const identity = state.identities[identityKey];
   const security = state.identitySecurity[identityKey] || null;
-  const profile = state.profiles[identity?.userId];
+  const profile = identity ? state.profiles[identity.userId] : undefined;
   if (
     operation.kind === 'account-unblocked' &&
     (!security?.blocked ||

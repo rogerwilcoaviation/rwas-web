@@ -349,7 +349,7 @@ export default async function AircraftDetailPage({ params }: PageProps) {
               ? [productJsonLd]
               : []),
             breadcrumbJsonLd,
-          ]),
+          ]).replace(/</g, '\\u003c'),
         }}
       />
       <style>{`

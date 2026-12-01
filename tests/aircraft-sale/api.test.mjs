@@ -1591,3 +1591,51 @@ test('Jerry asks for required aircraft tail and actual location and safely resum
   assert.match(resumed.reply,/N-number.*required/);
   assert.equal((await message('N456CD')).state.step>0,true);
 });
+
+test('public read GET routes skip durable state saves and listing detail escapes JSON-LD', async () => {
+  const f = fixture(),
+    owner = await f.login(),
+    l = await create(f, owner);
+  const up = await f.call(
+    '/upload?listingId=' + l.id + '&category=photos&filename=photo.png',
+    'POST',
+    png,
+    owner,
+  );
+  assert.equal(up.status, 200);
+  const fileKey = (await up.json()).file.key;
+  const sub = await submit(f, owner, l);
+  assert.equal(sub.status, 200);
+  const revListing = (await sub.json()).listing;
+  const app = await approve(f, revListing);
+  assert.equal(app.status, 200);
+
+  let statePutCalls = 0;
+  const origPut = f.ctx.storage.put;
+  f.ctx.storage.put = async (k, v) => {
+    if (k === 'state') statePutCalls += 1;
+    return origPut(k, v);
+  };
+  f.storageFailure(true);
+  try {
+    assert.equal((await f.call('/browse')).status, 200);
+    assert.equal((await f.call('/listing/' + l.id)).status, 200);
+    assert.equal((await f.call('/listing/nonexistent-id')).status, 404);
+    assert.equal(
+      (await f.call('/files/' + encodeURIComponent(fileKey))).status,
+      200,
+    );
+    assert.equal((await f.call('/files/nonexistent-key')).status, 404);
+    assert.equal(statePutCalls, 0);
+  } finally {
+    f.storageFailure(false);
+    f.ctx.storage.put = origPut;
+  }
+
+  const { readFileSync } = await import('node:fs');
+  const detailPage = readFileSync(
+    new URL('../../app/aircraft-for-sale/[id]/page.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(detailPage, /\.replace\(\/<\/g,\s*'\\\\u003c'\)/);
+});

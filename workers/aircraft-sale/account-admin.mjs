@@ -170,9 +170,12 @@ export function accountDetail(state, id) {
             .join(' '),
       })),
       hasSavedDraft: own(state.drafts, id),
-      mediaCount: Object.values(state.files).filter((f) =>
-        listings.some((l) => l.id === f.listingId),
-      ).length,
+      mediaCount: (() => {
+        const listingIds = new Set(listings.map((l) => l.id));
+        return Object.values(state.files).filter((f) =>
+          listingIds.has(f.listingId),
+        ).length;
+      })(),
     },
     audit: state.audit
       .filter(

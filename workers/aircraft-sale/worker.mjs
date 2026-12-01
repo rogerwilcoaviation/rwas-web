@@ -154,6 +154,7 @@ import {
 const THUMB_WIDTH = 640,
   THUMB_MAX_REQUEST = 800,
   THUMB_INPUT_LIMIT = 20 * 1024 * 1024,
+  THUMB_RETRY_BACKOFF_MS = 5 * 60 * 1000,
   thumbnailKey = (key) => key + '.w640.webp',
   thumbnailEligible = (file) =>
     !!file &&
@@ -176,9 +177,9 @@ async function storeThumbnail(env, key, input) {
     return null;
   }
 }
-// Thumbnails only exist where the binding is configured; best-effort removal.
+// Thumbnails only exist where stored in MEDIA; best-effort removal even if IMAGES is detached.
 async function deleteThumbnail(env, key) {
-  if (!env.IMAGES || !env.MEDIA) return;
+  if (!env.MEDIA) return;
   try {
     await env.MEDIA.delete(thumbnailKey(key));
   } catch {}
@@ -875,6 +876,7 @@ export class SellerStore {
     this.schemaReady = false;
     this.activityLog = new ActivityLog(ctx.storage);
     this.activityRates = new Map();
+    this.thumbnailFailureBackoff = new Map();
     // The optional constructor dependency supports isolated fixtures. Runtime
     // Durable Objects receive only ctx/env and always use the real DB reader.
     this.readBetterAuthIdentity =
@@ -1266,6 +1268,12 @@ export class SellerStore {
       await finish;
     }
   }
+  ensureMutableState() {
+    if (!this.stateMutated) {
+      this.stateMutated = true;
+      this.rollbackState = structuredClone(this.state);
+    }
+  }
   async run(req) {
     // Wider account/business digests require the separately scoped account-read
     // administrator. Keep this on the queue, outside BOTH persistence paths:
@@ -1275,26 +1283,36 @@ export class SellerStore {
       return this.runJerry(req);
     this.state = await this.loadState();
     this.state.auth0EventReceipts ||= {};
-    this.rollbackState = structuredClone(this.state);
+    const rawPath =
+      new URL(req.url).pathname.replace(/^\/api\/aircraft-sale/, '') || '/';
+    const isPublicReadCandidate =
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      (rawPath === '/browse' ||
+        rawPath.startsWith('/files/') ||
+        rawPath.startsWith('/listing/'));
+    this.stateMutated = !isPublicReadCandidate;
+    this.rollbackState = this.stateMutated ? structuredClone(this.state) : null;
     try {
       const result = await this.route(req);
-      if (
-        this.activityContext?.listingConversationId &&
-        this.activityContext.actor.id &&
-        this.state.drafts[this.activityContext.actor.id]
-      )
-        this.state.drafts[this.activityContext.actor.id].conversationId =
-          this.activityContext.listingConversationId;
-      if (this.env.JERRY_REVIEW_ENABLED === 'true')
-        planResearch(this.state, this.rollbackState);
-      planListingNotifications(this.state, this.rollbackState, this.env);
-      await this.saveState(this.state);
-      if (
-        this.env.JERRY_REVIEW_ENABLED === 'true' ||
-        this.env.JERRY_CONVERSATIONS_ENABLED === 'true' ||
-        this.env.LISTING_NOTIFICATIONS_ENABLED === 'true'
-      )
-        await this.scheduleAuth0ReceiptExpiry(this.state);
+      if (this.stateMutated) {
+        if (
+          this.activityContext?.listingConversationId &&
+          this.activityContext.actor.id &&
+          this.state.drafts[this.activityContext.actor.id]
+        )
+          this.state.drafts[this.activityContext.actor.id].conversationId =
+            this.activityContext.listingConversationId;
+        if (this.env.JERRY_REVIEW_ENABLED === 'true')
+          planResearch(this.state, this.rollbackState);
+        planListingNotifications(this.state, this.rollbackState, this.env);
+        await this.saveState(this.state);
+        if (
+          this.env.JERRY_REVIEW_ENABLED === 'true' ||
+          this.env.JERRY_CONVERSATIONS_ENABLED === 'true' ||
+          this.env.LISTING_NOTIFICATIONS_ENABLED === 'true'
+        )
+          await this.scheduleAuth0ReceiptExpiry(this.state);
+      }
       return result;
     } catch (e) {
       if (
@@ -1306,7 +1324,11 @@ export class SellerStore {
           await req.arrayBuffer();
         } catch {}
       }
-      if (this.env.CLERK_PRODUCTION_ENABLED === 'true' && e.providerIdentity) {
+      if (
+        this.env.CLERK_PRODUCTION_ENABLED === 'true' &&
+        e.providerIdentity &&
+        this.rollbackState
+      ) {
         this.state = structuredClone(this.rollbackState);
         const key = await digest(
           e.providerIdentity.issuer + '|' + e.providerIdentity.subject,
@@ -1339,7 +1361,7 @@ export class SellerStore {
         }
       }
       // Persist failed OTP attempts/rate counters, but roll back other partial writes.
-      if (!e.persist) {
+      if (!e.persist && this.rollbackState) {
         for (const k of Object.keys(this.state.files))
           if (!this.rollbackState.files[k]) {
             try {
@@ -1349,9 +1371,11 @@ export class SellerStore {
           }
         this.state = this.rollbackState;
       }
-      try {
-        await this.saveState(this.state);
-      } catch {}
+      if (this.stateMutated || e.persist) {
+        try {
+          await this.saveState(this.state);
+        } catch {}
+      }
       const clerkFailureStage = clerkFailureStages.has(e.authStage)
         ? e.authStage
         : '';
@@ -4913,6 +4937,7 @@ export class SellerStore {
             ['active', 'sold'].includes(l.status) &&
             publicLogbookCategories.has(f.category)));
       if (!published) {
+        this.ensureMutableState();
         const u = await this.user(req);
 
         if (f.ownerId !== u.id || !l || l.status === 'deleted')
@@ -4928,8 +4953,19 @@ export class SellerStore {
       ) {
         let thumbnail = (await this.env.MEDIA.get(thumbnailKey(key)))?.body;
         if (!thumbnail && f.size <= THUMB_INPUT_LIMIT) {
-          const original = await this.env.MEDIA.get(key);
-          if (original) thumbnail = await storeThumbnail(this.env, key, original.body);
+          const backoffUntil = this.thumbnailFailureBackoff.get(key) || 0;
+          if (Date.now() >= backoffUntil) {
+            const original = await this.env.MEDIA.get(key);
+            if (original) {
+              thumbnail = await storeThumbnail(this.env, key, original.body);
+              if (thumbnail) this.thumbnailFailureBackoff.delete(key);
+              else
+                this.thumbnailFailureBackoff.set(
+                  key,
+                  Date.now() + THUMB_RETRY_BACKOFF_MS,
+                );
+            }
+          }
         }
         if (thumbnail)
           return new Response(thumbnail, {
@@ -5009,6 +5045,7 @@ export class SellerStore {
       if (!published && (req.headers.get('Accept') || '').includes('text/html'))
         fail(404, 'Listing not found.');
       if (!published) {
+        this.ensureMutableState();
         const u = await this.user(req);
         if (l.ownerId !== u.id) fail(404, 'Listing not found.');
       }
@@ -5918,8 +5955,19 @@ export class SellerStore {
       await this.env.MEDIA.put(receipt.file.key, bytes, {
         httpMetadata: { contentType: type },
       });
-      if (thumbnailEligible({ category, type }) && size <= THUMB_INPUT_LIMIT)
-        await storeThumbnail(this.env, receipt.file.key, new Response(bytes).body);
+      if (thumbnailEligible({ category, type }) && size <= THUMB_INPUT_LIMIT) {
+        const thumb = await storeThumbnail(
+          this.env,
+          receipt.file.key,
+          new Response(bytes).body,
+        );
+        if (thumb) this.thumbnailFailureBackoff.delete(receipt.file.key);
+        else
+          this.thumbnailFailureBackoff.set(
+            receipt.file.key,
+            Date.now() + THUMB_RETRY_BACKOFF_MS,
+          );
+      }
       // Commit file metadata, completion receipt and the one listing revision
       // atomically. Keep the live state at the durable pending checkpoint while
       // saving so generic error rollback cannot delete this stable R2 object.

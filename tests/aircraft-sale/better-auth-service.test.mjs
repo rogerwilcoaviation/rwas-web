@@ -1,6 +1,10 @@
 import { SellerStore } from '../../workers/aircraft-sale/worker.mjs';
 import { fixture as businessFixture } from './fixture.mjs';
-import { administratorDirectory, changeAdministratorRole } from '../../workers/aircraft-sale/administrator-roles.mjs';
+import {
+  administratorDirectory,
+  administratorRole,
+  changeAdministratorRole,
+} from '../../workers/aircraft-sale/administrator-roles.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -1793,6 +1797,33 @@ test('super administrator grants and revokes delegated access with real D1, mand
       changeAdministratorRole(f.env, root.user.id, change('grant', unverified)),
       { status: 409 },
     );
+  } finally {
+    await f.close();
+  }
+});
+
+test('administratorRole trims comma-separated roles and requires MFA for padded admin tokens', async () => {
+  assert.equal(administratorRole('user, admin'), true);
+  assert.equal(administratorRole(' admin '), true);
+  assert.equal(administratorRole('user, moderator'), false);
+
+  const f = await fixture();
+  try {
+    const { user, cookies } = await f.verifiedUser('trimmed-admin@example.test');
+    await f.db
+      .prepare('UPDATE user SET role=? WHERE id=?')
+      .bind('user, admin', user.id)
+      .run();
+    const res = await f.call(
+      '/sign-in/email',
+      { email: 'trimmed-admin@example.test', password: fixturePassword },
+      cookies,
+    );
+    assert.equal(res.status, 200);
+    await assert.rejects(() => f.identity(cookies), {
+      status: 403,
+      code: 'TWO_FACTOR_REQUIRED',
+    });
   } finally {
     await f.close();
   }

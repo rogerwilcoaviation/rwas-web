@@ -11,6 +11,7 @@ export const superAdministratorIds = (env) =>
 export const administratorRole = (role) =>
   String(role || '')
     .split(',')
+    .map((part) => part.trim())
     .includes('admin');
 const columns =
   'id, email, name, "emailVerified", "twoFactorEnabled", role, banned, "updatedAt"';
