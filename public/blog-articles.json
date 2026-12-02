@@ -1,6 +1,6 @@
 {
   "meta": {
-    "last_updated": "2026-11-05T16:26:08.128334+00:00",
+    "last_updated": "2026-12-02T13:38:46.128195+00:00",
     "total_articles": 38,
     "categories": [
       "regulatory",
@@ -15,7 +15,7 @@
   "articles": [
     {
       "id": "garmin-gdm-450-panel-mount-dme-review",
-      "status": "draft",
+      "status": "published",
       "category": "Avionics & Panel Upgrades",
       "title": "Garmin GDM 450 Review: A Modern Panel-Mount DME",
       "seo_title": "Garmin GDM 450 Review: Panel-Mount DME | RWAS",
@@ -42,7 +42,19 @@
       "image_credit": "Image courtesy of Garmin Newsroom",
       "image_credit_url": "https://www.garmin.com/en-US/newsroom/press-release/aviation/garmin-unveils-gdm-450-panel-mount-dme-with-bright-color-display/",
       "image_license": "Garmin Media Gallery Terms of Use",
-      "image_license_url": "https://www8.garmin.com/company/newsroom/mediagallery/terms.jsp"
+      "image_license_url": "https://www8.garmin.com/company/newsroom/mediagallery/terms.jsp",
+      "approved_at": "2026-12-02T13:38:46.128195+00:00",
+      "published_at": "2026-12-02T13:38:46.128195+00:00",
+      "social": {
+        "facebook": {
+          "status": "pending",
+          "text": "Garmin’s GDM 450 brings a dedicated color display and controls to panel-mount DME. Our first look covers its capabilities, installation considerations, and how it compares with remote-mount options.\n\nRead the article: https://www.rogerwilcoaviation.com/blog/garmin-gdm-450-panel-mount-dme-review\n\nPhoto: Garmin Newsroom.\n#GarminAviation #Avionics #GeneralAviation"
+        },
+        "instagram": {
+          "status": "pending",
+          "text": "A modern take on panel-mount DME: our first look at the Garmin GDM 450 covers its display, tuning options, and the installation questions aircraft owners should ask.\n\nRead the full article at rogerwilcoaviation.com/blog/garmin-gdm-450-panel-mount-dme-review\n\nPhoto: Garmin Newsroom.\n#GarminAviation #Avionics #GeneralAviation #AircraftMaintenance"
+        }
+      }
     },
     {
       "id": "garmin-aviation-holiday-promotions-2026",
