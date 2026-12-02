@@ -108,6 +108,14 @@ export const blogImageDimensions: Record<
     width: 1115,
     height: 1600,
   },
+  '/images/blog/gdm-450/garmin-gdm-450-panel-installation.jpg': {
+    width: 2000,
+    height: 1333,
+  },
+  '/images/blog/gsa28-service-life/garmin-gsa28.jpg': {
+    width: 600,
+    height: 600,
+  },
   '/images/blog/introducing-axis-a-new-generation-of-flight-displays.jpg': {
     width: 1920,
     height: 597,
