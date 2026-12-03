@@ -26,9 +26,9 @@ assert.ok(
 const deferred = read('components/shared/DeferredJerryWidget.tsx');
 assert.ok(
   deferred.includes(
-    "const JERRY_WIDGET_SRC = '/jerry-widget.js?v=20261101-account-linked'",
+    "const JERRY_WIDGET_SRC = '/jerry-widget.js?v=20261130-expert-v1'",
   ),
-  'The deferred loader must cache-bust to the restored isolated public-chat widget',
+  'The deferred loader must cache-bust to the upgraded isolated public-chat widget',
 );
 assert.ok(deferred.includes('script.src = JERRY_WIDGET_SRC'));
 assert.ok(!deferred.includes('20261023-jerry-log-details'));
