@@ -86,3 +86,21 @@ export function productImageAlt(
   if (altText && !isShopifyPlaceholderImage(url, altText)) return altText;
   return fallback;
 }
+
+/**
+ * Build a responsive `srcset` for real Shopify CDN product images so mobile
+ * browsers fetch a 400w/600w WebP instead of unconditionally downloading 800w.
+ */
+export function productImageSrcSet(
+  url: string | null | undefined,
+  widths: number[] = [400, 600, 800],
+  altText?: string | null,
+  handle?: string | null,
+): string | undefined {
+  if (!url || !/cdn\.shopify\.com/.test(url)) return undefined;
+  if (isShopifyPlaceholderImage(url, altText)) return undefined;
+  if (handle === 'rigging-kit' && /Rudder_Tool_2/i.test(url)) return undefined;
+  return widths
+    .map((w) => `${productImageUrl(url, w, altText, handle)} ${w}w`)
+    .join(', ');
+}

@@ -27,6 +27,8 @@ type SpecimenProps = {
 
 type SpecimenImageProps = {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   alt: string;
   className?: string;
   width: number;
@@ -60,6 +62,8 @@ export const Specimen = ({
 
 const SpecimenImage = ({
   src,
+  srcSet,
+  sizes,
   alt,
   className,
   width,
@@ -70,6 +74,8 @@ const SpecimenImage = ({
 }: SpecimenImageProps) => (
   <img
     src={src}
+    srcSet={srcSet}
+    sizes={sizes}
     alt={alt}
     className={`specimen__image${className ? ' ' + className : ''}`}
     width={width}

@@ -135,7 +135,7 @@ export default function Home() {
                 alt="Papa-Alpha rigging reference tools"
                 width={800}
                 height={533}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
               />
               <Specimen.CaptionRule />
@@ -152,10 +152,11 @@ export default function Home() {
               <div className="bs-youtube-card__identity">
                 <Image
                   className="bs-youtube-card__avatar"
-                  src="/images/youtube/roger-wilco-youtube-channel-avatar.jpg"
+                  src="/images/youtube/roger-wilco-youtube-channel-avatar.webp"
                   alt="Roger Wilco Aviation Services YouTube channel"
-                  width={900}
-                  height={900}
+                  width={128}
+                  height={128}
+                  loading="lazy"
                 />
                 <div className="bs-youtube-card__copy">
                   <div className="bs-ad__kicker">YouTube Channel</div>
@@ -196,6 +197,8 @@ export default function Home() {
               >
                 <Specimen.Image
                   src="/images/axis/garmin-axis-flight-displays-build-system-800.webp"
+                  srcSet="/images/axis/garmin-axis-flight-displays-build-system-480.webp 480w, /images/axis/garmin-axis-flight-displays-build-system-800.webp 800w"
+                  sizes="(max-width: 768px) calc(100vw - 64px), 800px"
                   alt="Garmin AXIS 8-inch portrait, 11.6-inch, and 8-inch landscape flight displays"
                   width={800}
                   height={366}

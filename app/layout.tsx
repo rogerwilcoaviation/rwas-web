@@ -90,6 +90,19 @@ export default function RootLayout({
     >
       <head>
         <meta name="rwas-react-language" content="true" />
+        <link
+          rel="preconnect"
+          href="https://cdn.shopify.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="dns-prefetch" href="https://cdn.shopify.com" />
+        <link
+          rel="preload"
+          href="/fonts/source-serif-4/source-serif-4-latin-roman.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <style>
           {`
           :root, :before, :after {

@@ -12,7 +12,11 @@
 // ============================================================================
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { productImageAlt, productImageUrl } from '@/lib/product-image';
+import {
+  productImageAlt,
+  productImageSrcSet,
+  productImageUrl,
+} from '@/lib/product-image';
 
 export interface PdpGalleryImage {
   url: string;
@@ -106,6 +110,13 @@ export function PdpImageGallery({ images, title, handle }: Props) {
       >
         <img
           src={productImageUrl(current.url, 800, current.altText, handle)}
+          srcSet={productImageSrcSet(
+            current.url,
+            [400, 600, 800],
+            current.altText,
+            handle,
+          )}
+          sizes="(max-width: 768px) calc(100vw - 48px), 560px"
           alt={currentAlt}
           width={800}
           height={600}

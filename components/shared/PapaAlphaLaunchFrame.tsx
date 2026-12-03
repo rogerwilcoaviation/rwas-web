@@ -15,10 +15,10 @@ export function PapaAlphaLaunchFrame() {
       <video
         src={PAPA_ALPHA_LAUNCH_VIDEO_URL}
         title="Roger Wilco Complete Piper Rigging Kits launch video"
-        poster="/launch/papa-alpha-rigging-kits/poster.jpg"
+        poster="/launch/papa-alpha-rigging-kits/poster.webp"
         aria-label="Papa-Alpha rigging kits — play narrated video with music"
         controls
-        preload="metadata"
+        preload="none"
         playsInline
         style={{
           display: 'block',

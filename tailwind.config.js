@@ -4,13 +4,8 @@ const { colors: customColors } = require('./data/config/colors');
 /** @type {import("tailwindcss").Config } */
 module.exports = {
   content: [
-    './node_modules/@shipixen/pliny/**/*.js',
     './app/**/*.{js,ts,jsx,tsx,css,mdx}',
-    './pages/**/*.{js,ts,jsx,tsx,css,mdx}',
-    './components/**/*.{js,ts,jsx,tsx,css,mdx}',
-    './layouts/**/*.{js,ts,jsx,tsx,css,mdx}',
-    './demo/**/*.{js,ts,jsx,tsx,css,mdx}',
-    './data/**/*.mdx',
+    './components/{custom-finishing,home,icons,services,shared,shopify}/**/*.{js,ts,jsx,tsx,css,mdx}',
   ],
   darkMode: ['class'],
   theme: {
