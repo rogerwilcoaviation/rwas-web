@@ -70,6 +70,10 @@ test('Pages advanced wrapper gates missing seller binding and serves current new
       await mf.dispatchFetch('https://fixture.test/api/aircraft-sale/browse')
     ).json();
     assert.equal(api.path, '/api/aircraft-sale/browse');
+    const sitemapRoute = await (
+      await mf.dispatchFetch('https://fixture.test/aircraft-for-sale/sitemap.xml')
+    ).json();
+    assert.equal(sitemapRoute.path, '/api/aircraft-sale/sitemap.xml');
     assert.equal(
       await (await mf.dispatchFetch('https://fixture.test/faq')).text(),
       'old-static-app',

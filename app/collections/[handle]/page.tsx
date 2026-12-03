@@ -82,7 +82,21 @@ export async function generateMetadata({
     return {
       title: { absolute: title },
       description,
-      alternates: { canonical: url },
+      alternates: {
+        canonical: url,
+        ...(collection.handle === 'papa-alpha-tools'
+          ? {
+              languages: {
+                'en-US':
+                  'https://www.rogerwilcoaviation.com/collections/papa-alpha-tools',
+                'pt-BR': 'https://www.rogerwilcoaviation.com/pt-br/papa-alpha',
+                es: 'https://www.rogerwilcoaviation.com/es/papa-alpha',
+                'x-default':
+                  'https://www.rogerwilcoaviation.com/collections/papa-alpha-tools',
+              },
+            }
+          : {}),
+      },
       openGraph: {
         type: 'website',
         url,

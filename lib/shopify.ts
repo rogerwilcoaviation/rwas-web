@@ -1401,7 +1401,7 @@ export function displayTitleForCollection(
 
 const COLLECTION_DESCRIPTION_OVERRIDES: Record<string, string> = {
   'avionics-certified':
-    'Certified retail avionics, experimental and LSA avionics, and compatible accessories in one collection. Use the product-type selector to browse each group. Current listed prices are shown; contact RWAS for an aircraft-specific equipment and installation quote.',
+    'Shop Garmin certified, experimental & LSA avionics plus installation kits at RWAS. Filter by product type or request an aircraft installation quote.',
   'avionics-experimental':
     'Garmin avionics and related components for experimental, LSA, and builder-supported installations, including G3X Touch and compatible accessories.',
   'pilot-gear':

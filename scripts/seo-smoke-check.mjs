@@ -322,7 +322,7 @@ const EXACT_PAGE_METADATA = new Map([
   [
     `${base}/panel-planner`,
     {
-      title: 'Build My Panel — RWAS Garmin Panel Planner',
+      title: 'Aircraft Panel Planner & Garmin Panel Builder | RWAS',
       image: '/images/blog/panel-planner-r182-concept-tool.jpg',
     },
   ],

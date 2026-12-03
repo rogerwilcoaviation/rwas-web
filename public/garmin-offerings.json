@@ -1,6 +1,13 @@
 {
-  "last_updated": "2026-11-13",
+  "last_updated": "2026-12-02",
   "memos": [
+    {
+      "date": "2026-12-02",
+      "category": "Avionics & Panel Upgrades",
+      "title": "Garmin GDM 450 Review: A Modern Panel-Mount DME",
+      "summary": "Garmin’s GDM 450 puts a modern, dedicated DME head back in the center stack. Based on Garmin’s public announcement and FAA guidance—not hands-on flight testing—our first-look verdict is that it should be a compelling option for owners who…",
+      "link": "/blog/garmin-gdm-450-panel-mount-dme-review"
+    },
     {
       "date": "2026-11-13",
       "category": "Product Update",
@@ -35,13 +42,6 @@
       "title": "Garmin Adds Class A and Coflyt Flight Log Integrations",
       "summary": "Garmin has added Class A and Coflyt to the analysis services that can receive compatible aircraft flight logs through flyGarmin. The update broadens the ways owners can use recorded flight data without changing who is responsible for…",
       "link": "/blog/garmin-flight-log-analysis-integrations-class-a-coflyt"
-    },
-    {
-      "date": "2026-09-23",
-      "category": "Press Release",
-      "title": "Original CitationJet: What Garmin’s New Retrofit Certification Means for Owners",
-      "summary": "Garmin announced FAA supplemental type certification for an all-Garmin avionics retrofit for the original Cessna CitationJet on September 22, 2026. The announcement expands on Garmin’s existing CJ1 and CJ2 retrofit solutions. For an owner…",
-      "link": "/blog/garmin-citationjet-20260923"
     }
   ],
   "products": [

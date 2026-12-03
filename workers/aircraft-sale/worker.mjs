@@ -458,6 +458,41 @@ const escape = (s) =>
   );
 const publicMediaPath = (key) =>
   '/api/aircraft-sale/files/' + encodeURIComponent(key);
+const FALLBACK_LISTING_OG_IMAGE =
+  'https://www.rogerwilcoaviation.com/newspaper/images/r182_panel.jpg';
+function truncateSeoText(text, max = 155) {
+  const clean = String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (clean.length <= max) return clean;
+  const clipped = clean.slice(0, max - 1);
+  const lastSpace = clipped.lastIndexOf(' ');
+  return `${(lastSpace > 80 ? clipped.slice(0, lastSpace) : clipped).trimEnd()}…`;
+}
+function listingMetaDescription(l) {
+  const title = listingTitle(l);
+  const parts = [title];
+  if (l.price && Number.isFinite(Number(l.price)) && Number(l.price) > 0)
+    parts.push(listingPrice(l));
+  if (typeof l.sellerLocation === 'string' && l.sellerLocation.trim())
+    parts.push(l.sellerLocation.trim());
+  if (typeof l.condition === 'string' && l.condition.trim())
+    parts.push(l.condition.trim());
+  const rawBody =
+    (l.descriptionRichText && richTextPlain(l.descriptionRichText)) ||
+    l.description ||
+    '';
+  const cleanBody = String(rawBody).replace(/\s+/g, ' ').trim();
+  const lead = parts.join(' · ') + '.';
+  return truncateSeoText(cleanBody ? `${lead} ${cleanBody}` : lead, 155);
+}
+function itemConditionUrl(condition) {
+  const c = String(condition ?? '').toLowerCase();
+  if (c.includes('new')) return 'https://schema.org/NewCondition';
+  if (c.includes('refurb') || c.includes('overhaul'))
+    return 'https://schema.org/RefurbishedCondition';
+  return 'https://schema.org/UsedCondition';
+}
 export function aircraftProductSchema(listing) {
   if (!['active', 'sold'].includes(listing.status)) return null;
   if (
@@ -473,6 +508,7 @@ export function aircraftProductSchema(listing) {
     '@type': 'Product',
     name: listingTitle(listing),
     url: canonical,
+    category: listing.category || listing.listingType || 'Aircraft',
   };
   const photos = (listing.photos || [])
     .filter((photo) => typeof photo.key === 'string' && photo.key)
@@ -499,10 +535,18 @@ export function aircraftProductSchema(listing) {
       url: canonical,
       price: Number(listing.price),
       priceCurrency: listing.currency || 'USD',
+      itemCondition: itemConditionUrl(listing.condition),
       availability:
         listing.status === 'sold'
           ? 'https://schema.org/OutOfStock'
           : 'https://schema.org/InStock',
+      seller: {
+        '@type': 'Organization',
+        name:
+          typeof listing.sellerName === 'string' && listing.sellerName.trim()
+            ? `${listing.sellerName.trim()} via RWAS Aviation Exchange`
+            : 'RWAS Aviation Exchange',
+      },
     };
   return hasProductSnippetEligibility(product) ? product : null;
 }
@@ -750,18 +794,74 @@ function publicPage(l) {
   ]
     .map(([href, label]) => '<a href="' + href + '">' + label + '</a>')
     .join('') +
-    '<details class="bs-staff-menu"><summary>Staff Login ▾</summary><div class="bs-staff-menu__panel"><a href="https://qmx.rogerwilcoaviation.com"><strong>RWASSIWOS</strong><span>Super Intelligence Work Order System</span></a><a href="/seller-review"><strong>Seller Review</strong><span>Aircraft Exchange Staff Review</span></a></div></details>';
+    '<details class="bs-staff-menu"><summary>Staff Login ▾</summary><div class="bs-staff-menu__panel"><a href="https://qmx.rogerwilcoaviation.com" rel="nofollow"><strong>RWASSIWOS</strong><span>Super Intelligence Work Order System</span></a><a href="/seller-review" rel="nofollow"><strong>Seller Review</strong><span>Aircraft Exchange Staff Review</span></a></div></details>';
+  const fullTitle = `${title} — Aviation Exchange | RWAS`;
+  const metaDesc = listingMetaDescription(l);
+  const robotsContent = ['active', 'sold'].includes(l.status)
+    ? 'index, follow'
+    : 'noindex, follow';
+  const firstPhoto = (l.photos || []).find(
+    (p) => typeof p?.key === 'string' && p.key,
+  );
+  const ogImage = firstPhoto
+    ? 'https://www.rogerwilcoaviation.com' + publicMediaPath(firstPhoto.key)
+    : FALLBACK_LISTING_OG_IMAGE;
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://www.rogerwilcoaviation.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Aviation Exchange',
+        item: 'https://www.rogerwilcoaviation.com/aircraft-for-sale',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: title,
+        item: canonical,
+      },
+    ],
+  };
   return new Response(
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-      escape(title) +
-      ' — Aviation Exchange | RWAS</title><link rel="canonical" href="' +
+      escape(fullTitle) +
+      '</title><meta name="description" content="' +
+      escape(metaDesc) +
+      '"><meta name="robots" content="' +
+      robotsContent +
+      '"><link rel="icon" href="/favicon.ico"><link rel="canonical" href="' +
       escape(canonical) +
+      '"><meta property="og:type" content="product"><meta property="og:title" content="' +
+      escape(fullTitle) +
+      '"><meta property="og:description" content="' +
+      escape(metaDesc) +
+      '"><meta property="og:url" content="' +
+      escape(canonical) +
+      '"><meta property="og:site_name" content="Roger Wilco Aviation Services"><meta property="og:image" content="' +
+      escape(ogImage) +
+      '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' +
+      escape(fullTitle) +
+      '"><meta name="twitter:description" content="' +
+      escape(metaDesc) +
+      '"><meta name="twitter:image" content="' +
+      escape(ogImage) +
       '">' +
       (schema
         ? '<script type="application/ld+json">' +
           JSON.stringify(schema).replace(/</g, '\\u003c') +
           '</script>'
         : '') +
+      '<script type="application/ld+json">' +
+      JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') +
+      '</script>' +
       `<style>
         @font-face{font-family:'Source Serif 4';src:url('/fonts/source-serif-4/source-serif-4-latin-roman.woff2') format('woff2');font-style:normal;font-weight:200 900;font-display:swap}
         *{box-sizing:border-box}body{margin:0;background:#f4efe3;color:#0f1418;font:15px/1.55 Arial,sans-serif}a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid #9e7826;outline-offset:3px}.broadsheet{min-height:100vh;position:relative;isolation:isolate}.broadsheet:before{content:'';position:fixed;inset:0;background:url('/newspaper/images/enr_h05.webp') center/cover no-repeat;opacity:.25;z-index:-1;pointer-events:none}.skip-link{position:absolute;left:16px;top:-100px;z-index:10;background:#fbf7ec;padding:10px}.skip-link:focus{top:10px}.bs-dateline{background:#0f1418;color:#f4efe3;border-bottom:2px solid #9e7826;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.bs-dateline__inner{max-width:1200px;margin:auto;padding:8px 28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.bs-dateline__left,.bs-dateline__right{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.bs-dateline a{text-decoration:none;color:#e6cf8f}.bs-masthead{background:#fbf7ec;border-top:1px solid #9e7826;border-bottom:6px double #9e7826;padding:22px 28px 18px}.bs-masthead__inner{max-width:1200px;margin:auto;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:24px;align-items:center}.bs-masthead__logo{width:84px;height:84px;object-fit:contain}.bs-masthead__titles{text-align:center}.bs-masthead__brand{font:900 clamp(27px,3.6vw,40px)/1.05 'Source Serif 4',Georgia,serif;text-decoration:none}.bs-masthead__tagline{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#2a333c;margin-top:8px}.bs-masthead__cert{text-align:right;font-size:11px;letter-spacing:.15em;text-transform:uppercase}.bs-nav{background:#fbf7ec;border-bottom:1px solid #2a333c;padding:12px 28px}.bs-nav__desktop,.bs-nav__mobile-links{max-width:1200px;margin:auto;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.bs-nav a{background:#e6cf8f;padding:4px 10px;text-decoration:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.bs-nav a:hover,.bs-nav a[aria-current=page]{background:#c19a3f}.bs-nav__mobile{display:none}.bs-credentials{background:#fbf7ec;border-bottom:1px solid #c8bfa8;padding:10px 24px;display:flex;gap:12px 22px;justify-content:center;flex-wrap:wrap;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.bs-dealer-plate{border:1px solid #2a333c;padding:3px 10px}.page-shell{max-width:1200px;margin:auto;padding:26px 28px 48px}main{max-width:1040px;margin:auto}.listing-header,main>section{background:#fbf7ec;border:1px solid #2a333c;padding:22px 24px;margin:0 0 24px}.listing-header{box-shadow:4px 4px 0 #0f1418}.section-kicker{display:inline-block;color:#7a5a1e;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0 0 10px}h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;line-height:1.2;color:#0f1418}h1{font-size:clamp(30px,5vw,44px);margin:0}h2{font-size:25px;margin:0 0 16px}h3{font-size:20px;margin:24px 0 10px}.price{font:700 24px/1.3 'Source Serif 4',Georgia,serif;margin:12px 0 0}.listing-status{margin:8px 0 0;color:#3f4a55;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.media{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.media:empty{display:none}.media-item{order:0;width:100%;min-width:0}.media img,.media video{display:block;width:100%;max-height:600px;object-fit:contain;background:#efe7d2}.media-counter{margin:6px 0;color:#3f4a55;font-size:13px}.media-select{position:absolute;opacity:0;width:1px;height:1px}.media-prompt{order:1;width:100%;margin:2px 0;font-size:13px}.media-choice{order:2;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border:1px solid #2a333c;cursor:pointer;background:#fbf7ec;font-weight:700}.media-select:checked+.media-choice{background:#9e7826;color:#fff}.media-select:focus-visible+.media-choice{outline:3px solid #9e7826;outline-offset:3px}.media-select:not(:checked)+.media-choice+.media-item{display:none}.details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:0;border-top:2px solid #2a333c}.detail-row{display:grid;grid-template-columns:minmax(125px,45%) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #c8bfa8;min-width:0}.detail-row dt{font-size:13px;font-weight:700;color:#3f4a55}.detail-row dd{margin:0;min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:600}.spec-group h3{border-bottom:1px solid #2a333c;padding-bottom:8px}.spec-group .details-grid{border-top:0}.copy{white-space:pre-wrap;overflow-wrap:anywhere}.condition-attribution{font-size:13px;color:#3f4a55}.condition-row{grid-template-columns:minmax(0,1fr);align-content:start}.condition-rating{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center}.condition-stars{font-size:22px;letter-spacing:2px;color:#7a5a1e}.condition-notes{font-weight:400;margin:8px 0 0}.seller-contact{display:inline-block;background:#9e7826;border:1px solid #2a333c;padding:10px 16px;font-weight:700;text-decoration:none}.seller-contact:hover{background:#c19a3f}.bs-footer{background:#1a2128;color:#f4efe3;border-top:6px double #9e7826;padding:22px 28px;font-size:12px}.bs-footer__policies,.bs-footer__inner{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between}.bs-footer__policies{justify-content:center;align-items:center;padding-bottom:18px}.bs-footer a{color:#e6cf8f}.bs-staff-menu{position:relative;display:inline-block}.bs-staff-menu summary{cursor:pointer;list-style:none;color:#e6cf8f;text-decoration:underline}.bs-staff-menu summary::-webkit-details-marker{display:none}.bs-staff-menu__panel{position:absolute;bottom:calc(100% + 8px);right:0;min-width:230px;background:#0f1418;border:1px solid #9e7826;padding:6px;display:grid;gap:4px;z-index:20;text-align:left}.bs-staff-menu__panel a{display:flex;flex-direction:column;gap:2px;padding:7px 9px;text-decoration:none;color:#fbf7ec}.bs-staff-menu__panel a:hover,.bs-staff-menu__panel a:focus-visible{background:rgba(212,175,55,.16);color:#e6cf8f}.bs-staff-menu__panel span{font-size:11px;color:#d2cbbd}.bs-footer__brand{font-weight:700}.bs-footer__copy{color:#d2cbbd}
@@ -1288,6 +1388,7 @@ export class SellerStore {
     const isPublicReadCandidate =
       (req.method === 'GET' || req.method === 'HEAD') &&
       (rawPath === '/browse' ||
+        rawPath === '/sitemap.xml' ||
         rawPath.startsWith('/files/') ||
         rawPath.startsWith('/listing/'));
     this.stateMutated = !isPublicReadCandidate;
@@ -4880,6 +4981,62 @@ export class SellerStore {
         fail(403, 'This account is unavailable. Contact RWAS.');
       this.activityIdentity(p);
       return this.sessionReply(p);
+    }
+    if (path === '/sitemap.xml' && (method === 'GET' || method === 'HEAD')) {
+      const publicListings =
+        !sellerPublicListingsEnabled(this.env) &&
+        this.env.CLERK_ACCEPTANCE_ENABLED !== 'true'
+          ? []
+          : Object.values(this.state.listings)
+              .filter(
+                (l) =>
+                  acceptancePublished(l, this.env) ||
+                  (sellerPublicListingsEnabled(this.env) &&
+                    l.status === 'active'),
+              )
+              .map((l) => publicListing(this.hydrate(l)));
+      const xmlEscape = (v) =>
+        String(v ?? '').replace(
+          /[&<>'"]/g,
+          (c) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              "'": '&apos;',
+              '"': '&quot;',
+            })[c],
+        );
+      const urls = publicListings
+        .map((l) => {
+          const loc =
+            'https://www.rogerwilcoaviation.com/aircraft-for-sale/' +
+            encodeURIComponent(l.id);
+          const ts = Number(l.updatedAt || l.createdAt);
+          const lastmod = Number.isFinite(ts)
+            ? `<lastmod>${new Date(ts).toISOString()}</lastmod>`
+            : '';
+          const photo = (l.photos || []).find(
+            (p) => typeof p?.key === 'string' && p.key,
+          );
+          const img = photo
+            ? `<image:image><image:loc>${xmlEscape('https://www.rogerwilcoaviation.com' + publicMediaPath(photo.key))}</image:loc></image:image>`
+            : '';
+          return `<url><loc>${xmlEscape(loc)}</loc>${lastmod}${img}</url>`;
+        })
+        .join('');
+      const xml =
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' +
+        urls +
+        '</urlset>';
+      return new Response(method === 'HEAD' ? null : xml, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+        },
+      });
     }
     if (path === '/browse' && method === 'GET') {
       if (

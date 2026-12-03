@@ -133,7 +133,7 @@ const expectedPages = [
   },
   {
     route: 'panel-planner',
-    title: 'Build My Panel — RWAS Garmin Panel Planner',
+    title: 'Aircraft Panel Planner & Garmin Panel Builder | RWAS',
     image: '/images/blog/panel-planner-r182-concept-tool.jpg',
   },
 ];
@@ -149,6 +149,22 @@ for (const expected of expectedPages) {
   if (!html.includes(expected.image)) {
     fail(`/${expected.route} does not contain its dedicated social image`);
   }
+}
+
+const esHtml = await readRouteHtml('es');
+if (!/<html\b[^>]*\blang=["']es["']/i.test(esHtml)) {
+  fail('/es is missing <html lang="es">');
+}
+const ptBrHtml = await readRouteHtml('pt-br');
+if (!/<html\b[^>]*\blang=["']pt-BR["']/i.test(ptBrHtml)) {
+  fail('/pt-br is missing <html lang="pt-BR">');
+}
+const papaAlphaHtml = await readRouteHtml('collections/papa-alpha-tools');
+if (
+  !/hreflang=["']pt-BR["']/i.test(papaAlphaHtml) ||
+  !/hreflang=["']es["']/i.test(papaAlphaHtml)
+) {
+  fail('/collections/papa-alpha-tools is missing reciprocal hreflang links');
 }
 
 console.log(

@@ -4,6 +4,8 @@
 # It is excluded from sitemap.xml; robots blocking would hide that directive.
 User-agent: *
 Allow: /
+Disallow: /seller-review
+Disallow: /seller-accounts
 
 User-agent: Amazonbot
 Disallow: /
@@ -48,4 +50,5 @@ User-agent: PerplexityBot
 Allow: /
 
 Sitemap: https://www.rogerwilcoaviation.com/sitemap.xml
+Sitemap: https://www.rogerwilcoaviation.com/aircraft-for-sale/sitemap.xml
 Host: https://www.rogerwilcoaviation.com

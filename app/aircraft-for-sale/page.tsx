@@ -38,7 +38,7 @@ import SellerAuthPanelLoader from './seller-auth-panel-loader';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: { absolute: 'Aviation Exchange — RWAS' },
+  title: { absolute: 'Aircraft for Sale & Aviation Exchange | RWAS' },
   description:
     'Aviation Exchange connects aircraft owners and buyers for aircraft and aviation part transactions. Browse aircraft, create an account, or log in to get started.',
   alternates: {
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://www.rogerwilcoaviation.com/aircraft-for-sale',
-    title: 'Aviation Exchange — RWAS',
+    title: 'Aircraft for Sale & Aviation Exchange | RWAS',
     description:
       'Connect with aircraft owners and buyers. Create an account or log in to get started with Aviation Exchange.',
     images: [
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aviation Exchange — RWAS',
+    title: 'Aircraft for Sale & Aviation Exchange | RWAS',
     description:
       'Connect with aircraft owners and buyers. Create an account or log in to get started with Aviation Exchange.',
     images: [

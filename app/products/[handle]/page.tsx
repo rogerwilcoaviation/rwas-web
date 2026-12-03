@@ -142,7 +142,12 @@ export async function generateMetadata({
     const imageAlt = metaImage
       ? productImageAlt(metaImage.url, metaImage.altText, product.title)
       : 'Roger Wilco Aviation Services';
-    const sku = product.variants.find((variant) => variant.sku)?.sku;
+    const handleSkuMatch = product.handle.match(
+      /(\d{3}-\d{5}-[a-z0-9]{2})$/i,
+    );
+    const sku =
+      product.variants.find((variant) => variant.sku)?.sku ||
+      (handleSkuMatch ? handleSkuMatch[1].toUpperCase() : undefined);
     const title = productSeoTitle(product.title, product.productType, sku);
     return {
       title: { absolute: title },
@@ -481,7 +486,7 @@ const PAPA_ALPHA_APPLICABILITY_CONFIG: Record<
   'pa-28-32-34-44-aileron-and-flap-rigging-tool-1': {
     heading: 'Aileron and flap tool applicability',
     intro:
-      'Applicability guide for the Papa-Alpha aileron and flap rigging tools. Match the aircraft model and serial-number range before ordering; N/A rows are included so shops can quickly rule out unsupported airframes.',
+      'Match Piper PA-28, PA-32, PA-34, and PA-44 models and serial ranges to the exact Papa-Alpha aileron and flap rigging tool before ordering from RWAS.',
     toolColumn: 'Aileron/flap rigging tool',
     primaryLabel: 'Aileron / flap',
   },
@@ -1309,6 +1314,7 @@ export default async function ProductDetailPage({
     name: product.title,
     description: truncateMeta(cleanDescText || product.title, 500),
     sku: firstSku || undefined,
+    mpn: firstSku || undefined,
     brand: product.vendor
       ? { '@type': 'Brand', name: product.vendor }
       : undefined,
@@ -1340,6 +1346,37 @@ export default async function ProductDetailPage({
         seller: {
           '@type': 'Organization',
           name: 'Roger Wilco Aviation Services',
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'US',
+          returnPolicyCategory:
+            'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 30,
+          returnMethod: 'https://schema.org/ReturnByMail',
+          returnFees: 'https://schema.org/ReturnShippingFees',
+        },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingDestination: {
+            '@type': 'DefinedRegion',
+            addressCountry: 'US',
+          },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: {
+              '@type': 'QuantitativeValue',
+              minValue: 1,
+              maxValue: 3,
+              unitCode: 'DAY',
+            },
+            transitTime: {
+              '@type': 'QuantitativeValue',
+              minValue: 2,
+              maxValue: 5,
+              unitCode: 'DAY',
+            },
+          },
         },
       };
     })(),

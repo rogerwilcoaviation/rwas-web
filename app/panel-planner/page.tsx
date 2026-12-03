@@ -14,9 +14,9 @@ import { genPageMetadata } from '@/app/seo';
 const PANEL_PLANNER_URL = 'https://panelplanner.rwas.team/customer';
 
 export const metadata = genPageMetadata({
-  title: 'Build My Panel — RWAS Garmin Panel Planner',
+  title: 'Aircraft Panel Planner & Garmin Panel Builder | RWAS',
   description:
-    'Sketch a Garmin avionics panel concept with the RWAS Panel Planner at KYKN in Yankton. Submit your design for review before fabrication.',
+    'Design your aircraft instrument panel online with the free RWAS Garmin Panel Planner. Place G500 TXi, G3X, GTN Xi & GI 275 avionics, then submit for quote.',
   image:
     'https://www.rogerwilcoaviation.com/images/blog/panel-planner-r182-concept-tool.jpg',
   canonical: 'https://www.rogerwilcoaviation.com/panel-planner',
@@ -31,6 +31,24 @@ export default function PanelPlannerPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@graph': [
+              {
+                '@type': 'BreadcrumbList',
+                '@id': 'https://www.rogerwilcoaviation.com/panel-planner#breadcrumb',
+                itemListElement: [
+                  {
+                    '@type': 'ListItem',
+                    position: 1,
+                    name: 'Home',
+                    item: 'https://www.rogerwilcoaviation.com/',
+                  },
+                  {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: 'Panel Planner',
+                    item: 'https://www.rogerwilcoaviation.com/panel-planner',
+                  },
+                ],
+              },
               {
                 '@type': 'WebApplication',
                 '@id': 'https://www.rogerwilcoaviation.com/panel-planner#app',

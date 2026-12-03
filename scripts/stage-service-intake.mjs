@@ -64,6 +64,13 @@ export default { ...app, async fetch(request, env, ctx) {
  // UUID listings are created after the static export. Their visibility is
  // decided only by the seller service, including unpublish and QA expiry.
  // Explicit false retains the operational kill-switch; true retains all IDs.
+ if (path === '/aircraft-for-sale/sitemap.xml') {
+   if (!sellerDestinationAllowed(request, env, STAGING_ORIGIN)) return protect(new Response('Staging destination not allowed', {status:503}));
+   if (request.method !== 'GET' && request.method !== 'HEAD') return protect(new Response('Method not allowed.', {status:405,headers:{Allow:'GET, HEAD','Cache-Control':'no-store'}}));
+   if (!env.SELLER_API) return protect(new Response('Seller service is not configured.',{status:503}));
+   const target = new URL(request.url); target.pathname = '/api/aircraft-sale/sitemap.xml';
+   return protect(await env.SELLER_API.fetch(new Request(target, {method:request.method,headers:request.headers})));
+ }
  const sellerDetail = /^\\/aircraft-for-sale\\/([^/]+)\\/?$/.exec(path);
  const sellerUuid = sellerDetail && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sellerDetail[1]);
  const sellerPublicRoute = env.SELLER_PUBLIC_ROUTES_ENABLED === 'true' ||

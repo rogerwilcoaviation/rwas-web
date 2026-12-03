@@ -125,6 +125,21 @@ test('actual local workerd SQLite Durable Object/R2 login, concurrent create, re
       200,
     );
     assert.equal((await (await call('/browse')).json()).listings.length, 1);
+    const sitemapRes = await call('/sitemap.xml');
+    assert.equal(sitemapRes.status, 200);
+    assert.ok((sitemapRes.headers.get('Content-Type') || '').includes('application/xml'));
+    const sitemapXml = await sitemapRes.text();
+    assert.ok(sitemapXml.includes('/aircraft-for-sale/' + encodeURIComponent(l.id)));
+    const htmlRes = await call('/listing/' + l.id, 'GET', undefined, undefined, {
+      Accept: 'text/html',
+    });
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('<meta name="description"'));
+    assert.ok(html.includes('property="og:image"'));
+    assert.ok(html.includes('name="twitter:card"'));
+    assert.ok(html.includes('"@type":"BreadcrumbList"'));
+    assert.ok(html.includes('rel="nofollow"'));
     await call('/logout', 'POST', {}, t);
     assert.equal((await call('/my-listings', 'GET', undefined, t)).status, 401);
   } finally {
