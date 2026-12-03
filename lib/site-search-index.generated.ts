@@ -243,15 +243,6 @@ export const SITE_SEARCH_INDEX = [
   },
   {
     group: 'Products',
-    title: 'ADS-B Antenna',
-    href: '/products/ads-b-antenna',
-    handle: 'ads-b-antenna',
-    description:
-      'ADS-B AntennaGarmin part number 010-11825-00. Catalog description: ADS-B Antenna. Garmin avionics accessory or service part. Confirm compatibility with the target Garmin unit and aircraft installation before ordering.',
-    skus: ['010-11825-00'],
-  },
-  {
-    group: 'Products',
     title: 'aera 700 Series Quick Reference Guide',
     href: '/products/aera-700-series-quick-reference-guide',
     handle: 'aera-700-series-quick-reference-guide',
