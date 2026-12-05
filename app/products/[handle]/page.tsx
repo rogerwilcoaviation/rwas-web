@@ -1352,32 +1352,12 @@ export default async function ProductDetailPage({
           applicableCountry: 'US',
           returnPolicyCategory:
             'https://schema.org/MerchantReturnFiniteReturnWindow',
-          merchantReturnDays: 30,
+          merchantReturnDays: 10,
           returnMethod: 'https://schema.org/ReturnByMail',
-          returnFees: 'https://schema.org/ReturnShippingFees',
+          returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
         },
-        shippingDetails: {
-          '@type': 'OfferShippingDetails',
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'US',
-          },
-          deliveryTime: {
-            '@type': 'ShippingDeliveryTime',
-            handlingTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 3,
-              unitCode: 'DAY',
-            },
-            transitTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 2,
-              maxValue: 5,
-              unitCode: 'DAY',
-            },
-          },
-        },
+        // Checkout calculates shipping by size, weight and destination.
+        // Do not publish a guessed flat rate or unsupported delivery times.
       };
     })(),
   };
