@@ -17,6 +17,15 @@ const cssPolicies = new Map();
 let exportDocumentsChecked = 0;
 const nextErrorBootstraps = [];
 const providerDiagnostics = [];
+const retiredFontPreload = (html) =>
+  [...html.matchAll(/<link\b[^>]*>/gi)].some(
+    ([tag]) =>
+      /\brel=["']preload["']/i.test(tag) &&
+      /\bas=["']font["']/i.test(tag) &&
+      /\bhref=["']https?:\/\/fonts\.(?:googleapis|gstatic)\.com\//i.test(tag),
+  );
+assert.ok(retiredFontPreload('<link href="https://fonts.gstatic.com/a.woff2" as="font" rel="preload">'));
+assert.ok(!retiredFontPreload('<link rel="preload" href="/fonts/source-serif-4/a.woff2" as="font">'));
 async function verifyExport(directory) {
   for (const file of await readdir(directory, { withFileTypes: true })) {
     const path = join(directory, file.name);
@@ -64,7 +73,7 @@ async function verifyExport(directory) {
         relative(exported, path) + ': shared typography policy must be linked',
       );
       assert.ok(
-        !/<link[^>]+as=["']font["']/.test(html),
+        !retiredFontPreload(html),
         'No retired Google font preload: ' + path,
       );
       exportDocumentsChecked++;
