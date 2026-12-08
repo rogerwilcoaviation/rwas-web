@@ -116,6 +116,10 @@ export const blogImageDimensions: Record<
     width: 600,
     height: 600,
   },
+  '/images/blog/gsb-20/usb-c-power-illustration.jpg': {
+    width: 1600,
+    height: 900,
+  },
   '/images/blog/introducing-axis-a-new-generation-of-flight-displays.jpg': {
     width: 1920,
     height: 597,
