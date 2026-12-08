@@ -236,7 +236,7 @@ export async function generateMetadata({
     robots:
       article.status === 'published'
         ? undefined
-        : { index: false, follow: false, nocache: true },
+        : { index: false, follow: false, noarchive: true },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
