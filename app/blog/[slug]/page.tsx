@@ -464,32 +464,42 @@ export default async function BlogArticlePage({
                     className="np-kicker"
                     style={{ marginTop: '6px' }}
                   >
-                    <a
-                      href={
-                        (article as { image_credit_url?: string })
-                          .image_credit_url
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {(article as { image_credit?: string }).image_credit}
-                    </a>
+                    {(article as { image_credit_url?: string })
+                      .image_credit_url ? (
+                      <a
+                        href={
+                          (article as { image_credit_url?: string })
+                            .image_credit_url
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {(article as { image_credit?: string }).image_credit}
+                      </a>
+                    ) : (
+                      (article as { image_credit?: string }).image_credit
+                    )}
                     {(article as { image_license?: string }).image_license ? (
                       <>
                         {' · '}
-                        <a
-                          href={
-                            (article as { image_license_url?: string })
-                              .image_license_url
-                          }
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {
-                            (article as { image_license?: string })
-                              .image_license
-                          }
-                        </a>
+                        {(article as { image_license_url?: string })
+                          .image_license_url ? (
+                          <a
+                            href={
+                              (article as { image_license_url?: string })
+                                .image_license_url
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {
+                              (article as { image_license?: string })
+                                .image_license
+                            }
+                          </a>
+                        ) : (
+                          (article as { image_license?: string }).image_license
+                        )}
                       </>
                     ) : null}
                   </figcaption>
