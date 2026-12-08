@@ -116,6 +116,10 @@ export const blogImageDimensions: Record<
     width: 600,
     height: 600,
   },
+  '/images/blog/gsb-20/garmin-gsb-20-product.jpg': {
+    width: 1560,
+    height: 1590,
+  },
   '/images/blog/introducing-axis-a-new-generation-of-flight-displays.jpg': {
     width: 1920,
     height: 597,
