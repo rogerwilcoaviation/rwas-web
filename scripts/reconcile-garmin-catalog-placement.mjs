@@ -172,6 +172,12 @@ const OPERATOR_CONFIRMED_CERTIFIED_OTC = [
     handle: 'heat-shrink-kit-color-coded-gts-processor',
   },
   {
+    sku: '011-00796-35',
+    productId: 'gid://shopify/Product/8961741455579',
+    variantId: 'gid://shopify/ProductVariant/47408682172635',
+    handle: 'back-plate-gdl-69-69a',
+  },
+  {
     sku: '336-00044-00',
     productId: 'gid://shopify/Product/8961746305243',
     variantId: 'gid://shopify/ProductVariant/47408685940955',

@@ -229,6 +229,53 @@ test('011-02817-00 keeps exact operator-authorized heat-shrink identity and $15 
   assert.doesNotThrow(() => assertReviewedCommercialWrites([sku]));
 });
 
+test('011-00796-35 keeps exact operator-authorized GDL 69/69A back plate identity and $105 price', () => {
+  const sku = '011-00796-35';
+  const policies = OTC_RETAIL_PRODUCTS.filter((policy) => policy.sku === sku);
+  assert.equal(policies.length, 1);
+  assert.deepEqual(
+    {
+      productId: policies[0].productId,
+      variantId: policies[0].variantId,
+      handle: policies[0].handle,
+    },
+    {
+      productId: 'gid://shopify/Product/8961741455579',
+      variantId: 'gid://shopify/ProductVariant/47408682172635',
+      handle: 'back-plate-gdl-69-69a',
+    },
+  );
+  assert.match(policies[0].eligibilityAuthority, /John on 2026-12-08 and 2026-12-09/);
+  assert.match(
+    policies[0].catalogObservation,
+    /without green OTC shading/,
+  );
+  assert.deepEqual(PUBLIC_PRICE_AUTHORITIES[sku], {
+    list_price: 105,
+    source:
+      'November 2026 Garmin Aviation Dealer Price Catalog (p. 31) exact row for 011-00796-35; customer List Price shown as $105.00. John explicitly authorized retail for this exact SKU on 2026-12-08 and 2026-12-09 despite the catalog having no green OTC shading.',
+    priceType: 'List',
+    accessed: '2026-12-08',
+  });
+  assert.ok(POLICY_DESCRIPTIONS[sku].includes('back plate only'));
+  assert.ok(POLICY_DESCRIPTIONS[sku].includes('GDL 69/69A back plate'));
+  assert.deepEqual(
+    OPERATOR_CONFIRMED_CERTIFIED_OTC.filter((entry) => entry.sku === sku),
+    [
+      {
+        sku,
+        productId: 'gid://shopify/Product/8961741455579',
+        variantId: 'gid://shopify/ProductVariant/47408682172635',
+        handle: 'back-plate-gdl-69-69a',
+      },
+    ],
+  );
+  assert.ok(
+    !OTC_RETAIL_PRODUCTS.some((policy) => policy.sku === '011-00796-36'),
+  );
+  assert.doesNotThrow(() => assertReviewedCommercialWrites([sku]));
+});
+
 test('340-00035-00 keeps exact operator-authorized retail identity and current List price', () => {
   const sku = '340-00035-00';
   const policies = OTC_RETAIL_PRODUCTS.filter((policy) => policy.sku === sku);
@@ -402,10 +449,10 @@ test('September exact-SKU contracts and mocked reconciliation', async (t) => {
   };
   try {
     assert.deepEqual(POLICY_SOURCE, fixture.policySource);
-    assert.equal(fixture.products.length, 17);
+    assert.equal(fixture.products.length, 18);
     assert.equal(
       new Set(fixture.products.map(({ policy }) => policy.sku)).size,
-      17,
+      18,
     );
     for (const expected of fixture.products) {
       const { policy, price, descriptionHtml, retailAuthority } = expected;
