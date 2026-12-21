@@ -270,7 +270,10 @@
         "productId": "gid://shopify/Product/8961869054171",
         "variantId": "gid://shopify/ProductVariant/47408830152923",
         "handle": "gtr-205-audio-panel-enablement",
-        "removeTags": ["otc-disabled", "stock-check-required"],
+        "removeTags": [
+          "otc-disabled",
+          "stock-check-required"
+        ],
         "removeDealerOnlyMetafield": true
       },
       "price": {
@@ -303,7 +306,7 @@
         "priceType": "List",
         "accessed": "2026-10-02"
       },
-      "descriptionHtml": "<p><strong>Garmin Ground Adapter Shell, Size 1–3</strong></p><p>Garmin part number <strong>011-01169-00</strong>.</p><p><strong>Sold individually:</strong> quantity 1 adds one ground-adapter subassembly to the order.</p><p>This listing does not include a connector, backshell, contacts, or other connector-kit components. Confirm compatibility with the intended Garmin installation before ordering.</p>",
+      "descriptionHtml": "<p><strong>Garmin Ground Adapter Shell, Size 1\u20133</strong></p><p>Garmin part number <strong>011-01169-00</strong>.</p><p><strong>Sold individually:</strong> quantity 1 adds one ground-adapter subassembly to the order.</p><p>This listing does not include a connector, backshell, contacts, or other connector-kit components. Confirm compatibility with the intended Garmin installation before ordering.</p>",
       "retailAuthority": "operator-exception"
     },
     {
@@ -424,6 +427,32 @@
         "accessed": "2026-12-08"
       },
       "descriptionHtml": "<p><strong>Garmin Back Plate, GDL 69/69A</strong></p><p>Garmin part number <strong>011-00796-35</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one GDL 69/69A back plate to the order.</p><p>This listing is for the back plate only. It does not include a GDL 69/69A receiver, mounting rack, connector kit, antenna, installation, configuration, testing, or return-to-service approval. Confirm exact aircraft and GDL 69/69A installation compatibility before ordering.</p>",
+      "retailAuthority": "operator-exception"
+    },
+    {
+      "policy": {
+        "sku": "115-02757-00",
+        "family": "GSA 28 servo mounting plate",
+        "eligibilityAuthority": "Operator-confirmed exact-SKU retail authorization from Ryan Snell (delegated authority) on 2026-12-21",
+        "catalogObservation": "Shopify and Garmin GFC 500 install-kit BOMs identify exact SKU 115-02757-00 as SMP, GSA28 PLATE (GSA 28 servo plate) at $320.00 List. Ryan Snell explicitly authorized this exact-SKU retail exception on 2026-12-21; no other Garmin product, kit, or suffix inherits it.",
+        "productId": "gid://shopify/Product/8961816920283",
+        "variantId": "gid://shopify/ProductVariant/47408749445339",
+        "handle": "smp-gsa28-plate",
+        "removeTags": [
+          "garmin-category:garmin-dealer-install",
+          "garmin-family:certified-manual-review",
+          "otc-disabled",
+          "stock-check-required"
+        ],
+        "removeDealerOnlyMetafield": true
+      },
+      "price": {
+        "list_price": 320,
+        "source": "Shopify catalog price ($320.00) and operator confirmation from Ryan Snell on 2026-12-21 for exact SKU 115-02757-00 (SMP, GSA28 PLATE).",
+        "priceType": "List",
+        "accessed": "2026-12-21"
+      },
+      "descriptionHtml": "<p><strong>Garmin GSA 28 Servo Plate (SMP, GSA28 PLATE)</strong></p><p>Garmin part number <strong>115-02757-00</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one GSA 28 servo plate to the order.</p><p>This listing is for the servo plate only. It does not include a GSA 28 servo, capstan kit, connector kit, airframe mounting brackets, installation, configuration, testing, or return-to-service approval. Confirm exact aircraft and GFC 500 / GSA 28 installation compatibility before ordering.</p>",
       "retailAuthority": "operator-exception"
     }
   ]

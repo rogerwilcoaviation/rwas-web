@@ -238,6 +238,24 @@ const OTC_RETAIL_PRODUCTS = [
     removeDealerOnlyMetafield: true,
   },
   {
+    sku: '115-02757-00',
+    family: 'GSA 28 servo mounting plate',
+    eligibilityAuthority:
+      'Operator-confirmed exact-SKU retail authorization from Ryan Snell (delegated authority) on 2026-12-21',
+    catalogObservation:
+      'Shopify and Garmin GFC 500 install-kit BOMs identify exact SKU 115-02757-00 as SMP, GSA28 PLATE (GSA 28 servo plate) at $320.00 List. Ryan Snell explicitly authorized this exact-SKU retail exception on 2026-12-21; no other Garmin product, kit, or suffix inherits it.',
+    productId: 'gid://shopify/Product/8961816920283',
+    variantId: 'gid://shopify/ProductVariant/47408749445339',
+    handle: 'smp-gsa28-plate',
+    removeTags: [
+      'garmin-category:garmin-dealer-install',
+      'garmin-family:certified-manual-review',
+      'otc-disabled',
+      'stock-check-required',
+    ],
+    removeDealerOnlyMetafield: true,
+  },
+  {
     sku: '336-00044-00',
     family: 'Size 22D crimp contact for 18 and 20 AWG wire',
     eligibilityAuthority:
@@ -762,6 +780,13 @@ const PUBLIC_PRICE_AUTHORITIES = {
     priceType: 'List',
     accessed: '2026-12-08',
   },
+  '115-02757-00': {
+    list_price: 320,
+    source:
+      'Shopify catalog price ($320.00) and operator confirmation from Ryan Snell on 2026-12-21 for exact SKU 115-02757-00 (SMP, GSA28 PLATE).',
+    priceType: 'List',
+    accessed: '2026-12-21',
+  },
   '336-00044-00': {
     list_price: 5,
     source:
@@ -994,6 +1019,8 @@ const POLICY_DESCRIPTIONS = {
     '<p><strong>Garmin Color-Coded Heat-Shrink Kit for GTS Processor</strong></p><p>Garmin part number <strong>011-02817-00</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one color-coded heat-shrink kit to the order. Quantity 7 adds seven kits.</p><p>This listing is for the heat-shrink kit only. It does not include a GTS processor, connector kit, installation, configuration, testing, or return-to-service approval. Confirm the intended GTS equipment and installation compatibility before ordering.</p>',
   '011-00796-35':
     '<p><strong>Garmin Back Plate, GDL 69/69A</strong></p><p>Garmin part number <strong>011-00796-35</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one GDL 69/69A back plate to the order.</p><p>This listing is for the back plate only. It does not include a GDL 69/69A receiver, mounting rack, connector kit, antenna, installation, configuration, testing, or return-to-service approval. Confirm exact aircraft and GDL 69/69A installation compatibility before ordering.</p>',
+  '115-02757-00':
+    '<p><strong>Garmin GSA 28 Servo Plate (SMP, GSA28 PLATE)</strong></p><p>Garmin part number <strong>115-02757-00</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one GSA 28 servo plate to the order.</p><p>This listing is for the servo plate only. It does not include a GSA 28 servo, capstan kit, connector kit, airframe mounting brackets, installation, configuration, testing, or return-to-service approval. Confirm exact aircraft and GFC 500 / GSA 28 installation compatibility before ordering.</p>',
   '336-00044-00':
     '<p><strong>Garmin Size 22D Crimp Contact for 18 and 20 AWG Wire</strong></p><p>Garmin part number <strong>336-00044-00</strong>.</p><p><strong>Sold individually:</strong> quantity 1 adds one crimp contact to the order. This is not a pack, connector, backshell, or connector kit.</p><p>Confirm wire size, connector compatibility, approved tooling, installation data, and required authorized-personnel work before ordering or use.</p><p>Garmin reported this exact item in stock when RWAS verified it on November 4, 2026. Availability and delivery timing can change; RWAS confirms current Garmin availability after purchase.</p>',
   '211-63234-11':

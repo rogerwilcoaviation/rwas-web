@@ -276,6 +276,46 @@ test('011-00796-35 keeps exact operator-authorized GDL 69/69A back plate identit
   assert.doesNotThrow(() => assertReviewedCommercialWrites([sku]));
 });
 
+test('115-02757-00 keeps exact operator-authorized GSA 28 servo plate identity and $320 price', () => {
+  const sku = '115-02757-00';
+  const policies = OTC_RETAIL_PRODUCTS.filter((policy) => policy.sku === sku);
+  assert.equal(policies.length, 1);
+  assert.deepEqual(
+    {
+      productId: policies[0].productId,
+      variantId: policies[0].variantId,
+      handle: policies[0].handle,
+    },
+    {
+      productId: 'gid://shopify/Product/8961816920283',
+      variantId: 'gid://shopify/ProductVariant/47408749445339',
+      handle: 'smp-gsa28-plate',
+    },
+  );
+  assert.match(policies[0].eligibilityAuthority, /Ryan Snell.*2026-12-21/);
+  assert.deepEqual(PUBLIC_PRICE_AUTHORITIES[sku], {
+    list_price: 320,
+    source:
+      'Shopify catalog price ($320.00) and operator confirmation from Ryan Snell on 2026-12-21 for exact SKU 115-02757-00 (SMP, GSA28 PLATE).',
+    priceType: 'List',
+    accessed: '2026-12-21',
+  });
+  assert.ok(POLICY_DESCRIPTIONS[sku].includes('servo plate only'));
+  assert.deepEqual(
+    OPERATOR_CONFIRMED_CERTIFIED_OTC.filter((entry) => entry.sku === sku),
+    [
+      {
+        sku,
+        productId: 'gid://shopify/Product/8961816920283',
+        variantId: 'gid://shopify/ProductVariant/47408749445339',
+        handle: 'smp-gsa28-plate',
+      },
+    ],
+  );
+  assert.ok(!OTC_RETAIL_PRODUCTS.some((policy) => policy.sku === '115-02757-01'));
+  assert.doesNotThrow(() => assertReviewedCommercialWrites([sku]));
+});
+
 test('340-00035-00 keeps exact operator-authorized retail identity and current List price', () => {
   const sku = '340-00035-00';
   const policies = OTC_RETAIL_PRODUCTS.filter((policy) => policy.sku === sku);
@@ -449,10 +489,10 @@ test('September exact-SKU contracts and mocked reconciliation', async (t) => {
   };
   try {
     assert.deepEqual(POLICY_SOURCE, fixture.policySource);
-    assert.equal(fixture.products.length, 18);
+    assert.equal(fixture.products.length, 19);
     assert.equal(
       new Set(fixture.products.map(({ policy }) => policy.sku)).size,
-      18,
+      19,
     );
     for (const expected of fixture.products) {
       const { policy, price, descriptionHtml, retailAuthority } = expected;

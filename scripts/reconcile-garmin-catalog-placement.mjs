@@ -178,6 +178,12 @@ const OPERATOR_CONFIRMED_CERTIFIED_OTC = [
     handle: 'back-plate-gdl-69-69a',
   },
   {
+    sku: '115-02757-00',
+    productId: 'gid://shopify/Product/8961816920283',
+    variantId: 'gid://shopify/ProductVariant/47408749445339',
+    handle: 'smp-gsa28-plate',
+  },
+  {
     sku: '336-00044-00',
     productId: 'gid://shopify/Product/8961746305243',
     variantId: 'gid://shopify/ProductVariant/47408685940955',
