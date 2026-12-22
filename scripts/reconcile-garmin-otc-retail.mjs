@@ -238,6 +238,17 @@ const OTC_RETAIL_PRODUCTS = [
     removeDealerOnlyMetafield: true,
   },
   {
+    sku: '310-00196-01',
+    family: '24-conductor FAA-PMA coil cord',
+    eligibilityAuthority: 'Ryan Snell explicitly authorized exact-SKU retail sale on 2026-12-22',
+    catalogObservation: 'Garmin December 21 2026 electronic price list identifies the exact SKU as Cable, Coil Cord, 24 Conductor, FAA-PMA at $699 List. Special order; live supplier availability and documentation not confirmed.',
+    productId: 'gid://shopify/Product/9399652384987',
+    variantId: 'gid://shopify/ProductVariant/48966494912731',
+    handle: 'cable-coil-cord-24-conductor-faa-pma-310-00196-01',
+    removeTags: ['garmin-category:garmin-dealer-install', 'garmin-family:certified-manual-review', 'otc-disabled', 'stock-check-required'],
+    removeDealerOnlyMetafield: true,
+  },
+  {
     sku: '115-02757-00',
     family: 'GSA 28 servo mounting plate',
     eligibilityAuthority:
@@ -780,6 +791,12 @@ const PUBLIC_PRICE_AUTHORITIES = {
     priceType: 'List',
     accessed: '2026-12-08',
   },
+  '310-00196-01': {
+    list_price: 699,
+    source: 'Garmin electronic price list dated December 21 2026 and Ryan Snell confirmation on December 22 2026 for exact SKU.',
+    priceType: 'List',
+    accessed: '2026-12-22',
+  },
   '115-02757-00': {
     list_price: 320,
     source:
@@ -1019,6 +1036,8 @@ const POLICY_DESCRIPTIONS = {
     '<p><strong>Garmin Color-Coded Heat-Shrink Kit for GTS Processor</strong></p><p>Garmin part number <strong>011-02817-00</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one color-coded heat-shrink kit to the order. Quantity 7 adds seven kits.</p><p>This listing is for the heat-shrink kit only. It does not include a GTS processor, connector kit, installation, configuration, testing, or return-to-service approval. Confirm the intended GTS equipment and installation compatibility before ordering.</p>',
   '011-00796-35':
     '<p><strong>Garmin Back Plate, GDL 69/69A</strong></p><p>Garmin part number <strong>011-00796-35</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one GDL 69/69A back plate to the order.</p><p>This listing is for the back plate only. It does not include a GDL 69/69A receiver, mounting rack, connector kit, antenna, installation, configuration, testing, or return-to-service approval. Confirm exact aircraft and GDL 69/69A installation compatibility before ordering.</p>',
+  '310-00196-01':
+    "<p><strong>Garmin 24-Conductor Coil Cord, FAA-PMA</strong></p><p>Garmin part number <strong>310-00196-01</strong>.</p><p>Special-order item. Availability and delivery timing are subject to confirmation. Contact us before ordering if a signed certificate of conformance or other specific documentation is required.</p><p>Confirm part number and aircraft or equipment compatibility before ordering. Installation and approval are not included.</p>",
   '115-02757-00':
     '<p><strong>Garmin GSA 28 Servo Plate (SMP, GSA28 PLATE)</strong></p><p>Garmin part number <strong>115-02757-00</strong>.</p><p><strong>Order unit:</strong> quantity 1 adds one GSA 28 servo plate to the order.</p><p>This listing is for the servo plate only. It does not include a GSA 28 servo, capstan kit, connector kit, airframe mounting brackets, installation, configuration, testing, or return-to-service approval. Confirm exact aircraft and GFC 500 / GSA 28 installation compatibility before ordering.</p>',
   '336-00044-00':

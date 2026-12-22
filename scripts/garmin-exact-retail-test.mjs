@@ -489,10 +489,10 @@ test('September exact-SKU contracts and mocked reconciliation', async (t) => {
   };
   try {
     assert.deepEqual(POLICY_SOURCE, fixture.policySource);
-    assert.equal(fixture.products.length, 19);
+    assert.equal(fixture.products.length, 20);
     assert.equal(
       new Set(fixture.products.map(({ policy }) => policy.sku)).size,
-      19,
+      20,
     );
     for (const expected of fixture.products) {
       const { policy, price, descriptionHtml, retailAuthority } = expected;
@@ -722,12 +722,16 @@ test('conflicting evidence and operator price disclaimers remain explicit', () =
       /Confirm connector size and compatibility/,
     );
   }
+  const cord = bySku['310-00196-01'];
+  assert.equal(isExactCertifiedOtc(productFor(cord.policy)), true);
+  assert.equal(PUBLIC_PRICE_AUTHORITIES[cord.policy.sku].list_price, 699);
+  assert.match(cord.descriptionHtml, /Special-order item/);
+  assert.match(cord.descriptionHtml, /Contact us before ordering if a signed certificate/);
   for (const sku of [
     '011-00950-04',
     '011-03258-01',
     '330-00408-61',
     '325-00122-01',
-    '310-00196-01',
   ]) {
     assert.ok(!OTC_RETAIL_PRODUCTS.some((p) => p.sku === sku));
     assert.equal(PUBLIC_PRICE_AUTHORITIES[sku], undefined);

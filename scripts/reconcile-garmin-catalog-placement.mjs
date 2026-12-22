@@ -178,6 +178,12 @@ const OPERATOR_CONFIRMED_CERTIFIED_OTC = [
     handle: 'back-plate-gdl-69-69a',
   },
   {
+    sku: '310-00196-01',
+    productId: 'gid://shopify/Product/9399652384987',
+    variantId: 'gid://shopify/ProductVariant/48966494912731',
+    handle: 'cable-coil-cord-24-conductor-faa-pma-310-00196-01',
+  },
+  {
     sku: '115-02757-00',
     productId: 'gid://shopify/Product/8961816920283',
     variantId: 'gid://shopify/ProductVariant/47408749445339',
