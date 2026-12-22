@@ -1,7 +1,7 @@
 {
   "meta": {
-    "last_updated": "2026-12-02T13:38:46.128195+00:00",
-    "total_articles": 38,
+    "last_updated": "2026-12-22T23:40:17.526072+00:00",
+    "total_articles": 42,
     "categories": [
       "regulatory",
       "product-update",
@@ -13,6 +13,35 @@
     ]
   },
   "articles": [
+    {
+      "id": "garmin-gfc-600-g700-txi-2027-pricing-update",
+      "status": "draft",
+      "category": "Avionics & Panel Upgrades",
+      "title": "Garmin GFC 600 and G700 TXi Pricing Update Effective February 15, 2027",
+      "seo_title": "Garmin GFC 600 & G700 TXi 2027 Pricing Update | RWAS",
+      "meta_description": "Planning a Garmin GFC 600 autopilot or G700 TXi flight display upgrade? Review the updated February 15, 2027 list pricing and ordering timelines.",
+      "subtitle": "What aircraft owners planning a GFC 600 autopilot or G700 TXi flight display upgrade should know ahead of the February 2027 list-price change.",
+      "author": "Roger Wilco Aviation Services",
+      "byline": "RWAS Avionics Team",
+      "date": "2026-12-22",
+      "source": "Garmin Aviation",
+      "source_url": "https://www.garmin.com/en-US/c/aviation/",
+      "lead": "Garmin has announced updated catalog List Pricing effective February 15, 2027 for select GFC 600 digital autopilot LRU kits, G700 TXi flight display configurations, and related TXi installation kits. Owners considering an upgrade early next year should plan around the upcoming timeline and confirm aircraft-specific installation scope before ordering.",
+      "body": [],
+      "body_markdown": "## Key dates to plan around\n\nUpdated catalog List Pricing takes effect on **February 15, 2027**, and orders placed on or after that date will reflect the new pricing.\n\nFor **G700 TXi** flight displays, Garmin specifies that orders intended to receive current pricing must be placed **on or before February 12, 2027**, with the intent to ship before that date. Orders cannot be scheduled out for future shipment to lock in current pricing.\n\n## Updated GFC 600 autopilot LRU kit list pricing\n\nEffective February 15, 2027, Garmin catalog List Prices for affected GFC 600 LRU kits will be:\n\n- **2-axis configuration (GMC 605C):** $16,940 List (`010-01993-22`)\n- **3-axis standard configuration:** $23,040 List (`010-01993-00`)\n- **4-axis configurations (including GMC 605C and No VNAV variants):** $28,960 List (`010-01993-01`, `010-01993-41`, `010-01993-05`, `010-01993-25`, `010-01993-45`)\n- **4-axis with GTA 82:** $31,160 List (`010-01993-24`, `010-01993-44`)\n- **PA-46 Piston & Meridian kits:** $22,465 to $28,960 List (`010-01993-36`, `010-01993-15`, `010-01993-35`, `010-01993-55`, `010-01993-17`, `010-01993-57`)\n- **5-servo with 2 continuous travel:** $34,460 List (`010-01993-27`, `010-01993-47`)\n- **3-servo with 2 GTA:** $40,280 List (`010-01993-28`, `010-01993-48`)\n- **4-servo GSA/GSM & GSA80/GSM configurations:** $45,560 to $52,040 List (`010-01993-46`, `010-01993-19`, `010-01993-09`, `010-01993-49`)\n\n## Updated G700 TXi flight display list pricing\n\nEffective February 15, 2027, Garmin catalog List Prices for affected G700 TXi flight displays and related TXi kits will be:\n\n- **GDU 700P / GDU 700L (G700 TXi), Black:** $43,100 List (`010-01218-B3`, `010-01219-B3`)\n- **GDU 700P / GDU 700L (G700 TXi), Gray:** $44,160 List (`010-01218-C3`, `010-01219-C3`)\n- **GDU 1060 (G700 TXi), Black:** $50,240 List (`010-01220-B3`)\n- **GDU 1060 (G700 TXi), Gray:** $51,300 List (`010-01220-C3`)\n- **TXi Install Kit (GMU 44B, GRS 79 / GDC 7400):** $1,520 List (`K11-00032-50`)\n- **G600 TXi RVSM LRU Kit (GMU 44B, GRS 7800 / GDC 7400):** $42,080 List (`010-02004-25`)\n- **G600 TXi RVSM Install Kit:** $1,520 List (`K11-00022-50`)\n\n## What catalog list pricing does not include\n\nCatalog equipment List Prices cover only the listed Garmin kit or display unit. A complete installed proposal depends on the individual aircraft and may additionally require airframe-specific installation kits, servos or brackets, panel fabrication, wiring harnesses, pitot-static or transponder checks, software configuration, flight-manual supplements, and labor. Always verify current aircraft eligibility and exact kit requirements before ordering.\n\n## Plan your 2027 panel or autopilot upgrade\n\nAs an Authorized Garmin Dealer and FAA Part 145 Repair Station (`RWSR491E`) based at Chan Gurney Municipal Airport (`KYKN`) in Yankton, South Dakota, Roger Wilco Aviation Services can review your current panel, verify aircraft eligibility, and build a clear project quote ahead of the February 15, 2027 pricing change.\n\nContact RWAS at **(605) 299-8178** or **service@rwas.team** to discuss your aircraft and scheduling options.",
+      "tags": [
+        "garmin",
+        "gfc-600",
+        "g700-txi",
+        "autopilot",
+        "avionics",
+        "pricing"
+      ],
+      "image": "/images/blog/garmin-gfc-600-cessna-310r-n310vr-20260818.jpg",
+      "image_alt": "Garmin GFC 600 digital autopilot and glass flight deck installed in a twin-engine aircraft panel",
+      "image_caption": "Garmin GFC 600 digital autopilot and flight display installation by RWAS.",
+      "image_credit": "Roger Wilco Aviation Services"
+    },
     {
       "id": "garmin-gsb-20-usb-c-charging-hub-review",
       "status": "published",
