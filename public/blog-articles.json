@@ -1,6 +1,6 @@
 {
   "meta": {
-    "last_updated": "2026-12-22T23:40:17.526072+00:00",
+    "last_updated": "2026-12-22T23:50:51.531337+00:00",
     "total_articles": 42,
     "categories": [
       "regulatory",
@@ -15,7 +15,9 @@
   "articles": [
     {
       "id": "garmin-gfc-600-g700-txi-2027-pricing-update",
-      "status": "draft",
+      "status": "published",
+      "approved_at": "2026-12-22T23:50:51.531337+00:00",
+      "published_at": "2026-12-22T23:50:51.531337+00:00",
       "category": "Avionics & Panel Upgrades",
       "title": "Garmin GFC 600 and G700 TXi Pricing Update Effective February 15, 2027",
       "seo_title": "Garmin GFC 600 & G700 TXi 2027 Pricing Update | RWAS",
