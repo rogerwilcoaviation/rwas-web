@@ -3,28 +3,24 @@
 /*
  * CartFloater
  *
- * Fixed-position bottom-left broadsheet-styled link to /cart, with a live
- * "(N)" count fetched from /api/cart.
+ * Fixed-position broadsheet-styled link to /cart with a live "(N)" count
+ * fetched from /api/cart.
  *
- * Rendered once from app/layout.tsx so it appears on every www page,
- * including pages that don't opt into the broadsheet chrome wrapper.
- * Re-fetches when:
- *   - component mounts
- *   - a 'rwas-cart-updated' event fires (add/patch/remove sites dispatch)
- *   - tab becomes visible again (covers tab-switch cases)
- *   - localStorage CART_STORAGE_KEY changes in another tab
- *
- * If cart id is missing or fetch fails, the link still renders reading
- * plain "Cart" — never breaks the page.
+ * Only floats when the shopper has at least one item in the cart and is not
+ * already on /cart, docked beside the bottom-right assistant trigger so it
+ * never covers left-aligned page copy. An always-available Cart link lives in
+ * the top Dateline bar.
  */
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 const CART_STORAGE_KEY = 'rwas-shopify-cart-id';
 export const CART_UPDATED_EVENT = 'rwas-cart-updated';
 
 export default function CartFloater() {
+  const pathname = usePathname();
   const [count, setCount] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
@@ -74,11 +70,12 @@ export default function CartFloater() {
     };
   }, [refresh]);
 
-  const label = count === null || count === 0 ? 'Cart' : `Cart (${count})`;
-  const ariaLabel =
-    count && count > 0
-      ? `Shopping cart, ${count} item${count === 1 ? '' : 's'}`
-      : 'Shopping cart';
+  if (!count || count <= 0 || pathname === '/cart') {
+    return null;
+  }
+
+  const label = `Cart (${count})`;
+  const ariaLabel = `Shopping cart, ${count} item${count === 1 ? '' : 's'}`;
 
   return (
     <Link href="/cart" className="rwas-cart-floater" aria-label={ariaLabel}>

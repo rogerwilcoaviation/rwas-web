@@ -47,6 +47,9 @@ export default function Dateline({
               {ctaLabel}
             </a>
           ) : null}
+          <a className="bs-dateline__cta" href="/cart">
+            Cart
+          </a>
         </div>
       </div>
     </div>

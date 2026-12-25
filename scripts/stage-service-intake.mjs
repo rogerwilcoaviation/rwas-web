@@ -16,12 +16,13 @@ import { onRequestPost as intake } from './functions/api/service-intake';
 import { onRequestGet as receipt } from './functions/api/service-receipt';
 import { onRequestPost as dispatch } from './functions/api/intake-dispatch';
 import { onRequestGet as config } from './functions/api/service-intake-config';
+import { onRequestGet as siteStatus } from './functions/api/status';
 import { STAGING_ORIGIN } from './functions/_intake/core';
 import { sellerMail, sellerDestinationAllowed } from './functions/_seller/mail.mjs';
 export { handleSiteLanguage } from './functions/_site-language/translate.mjs';
 export { handleJerry } from './functions/_jerry/gateway.mjs';
 export { reviewNotification } from './functions/_seller/review-notifications.mjs';
-export { intake, receipt, dispatch, config, STAGING_ORIGIN, sellerMail, sellerDestinationAllowed };`,
+export { intake, receipt, dispatch, config, siteStatus, STAGING_ORIGIN, sellerMail, sellerDestinationAllowed };`,
     resolveDir: process.cwd(),
     sourcefile: 'intake-entry.ts',
   },
@@ -36,7 +37,7 @@ renameSync(index, resolve(directory, 'rwas-csp-wrapper.js'));
 writeFileSync(
   index,
   `import app from './rwas-csp-wrapper.js';
-import { intake, receipt, dispatch, config, STAGING_ORIGIN, sellerMail, sellerDestinationAllowed, handleSiteLanguage, handleJerry, reviewNotification } from './rwas-intake.js';
+import { intake, receipt, dispatch, config, siteStatus, STAGING_ORIGIN, sellerMail, sellerDestinationAllowed, handleSiteLanguage, handleJerry, reviewNotification } from './rwas-intake.js';
 export default { ...app, async fetch(request, env, ctx) {
  const url = new URL(request.url);
  const path = url.pathname;
@@ -104,6 +105,11 @@ export default { ...app, async fetch(request, env, ctx) {
  }
 
  if (path === '/api/site-language' || path === '/api/site-language/catalog') return protect(await handleSiteLanguage(request, env, ctx));
+ if (path === '/api/status') {
+   if (request.method !== 'GET' && request.method !== 'HEAD') return protect(new Response(JSON.stringify({error:'Method not allowed.'}), {status:405, headers:{Allow:'GET, HEAD','Content-Type':'application/json','Cache-Control':'no-store'}}));
+   const response = await siteStatus({request, env});
+   return protect(request.method === 'HEAD' ? new Response(null, response) : response);
+ }
  const routes = { '/api/service-intake-config': ['GET', config], '/api/service-intake': ['POST', intake], '/api/service-receipt': ['GET', receipt], '/api/intake-dispatch': ['POST', dispatch] };
  if (Object.prototype.hasOwnProperty.call(routes, path)) {
    if (env.INTAKE_STAGING_MODE === 'true' && url.origin !== STAGING_ORIGIN) return protect(new Response('Staging destination not allowed', {status:503}));
@@ -121,6 +127,7 @@ for (const path of [
   '/api/jerry/*',
   '/api/site-language',
   '/api/site-language/*',
+  '/api/status',
   '/api/service-intake',
   '/api/service-receipt',
   '/api/intake-dispatch',
