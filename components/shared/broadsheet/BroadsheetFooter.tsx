@@ -21,7 +21,7 @@ const DEFAULT_POLICIES: PolicyLink[] = [
 
 /**
  * BroadsheetFooter — ink-900 footer with gold double top rule.
- * Top row: compact site links + Staff Login dropdown (RWASSIWOS & Seller Review).
+ * Top row: compact site links + Staff Login dropdown (RWASSIWOS, Panel Planner, Wiring Planner, & Seller Review).
  * Bottom row: brand + copyright.
  */
 export default function BroadsheetFooter({

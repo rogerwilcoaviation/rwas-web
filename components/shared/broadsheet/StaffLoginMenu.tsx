@@ -61,6 +61,26 @@ export default function StaffLoginMenu() {
               Super Intelligence Work Order System
             </span>
           </a>
+          <a
+            href="https://wiring-staff.rwas.team/panel"
+            className="bs-staff-menu__item"
+            onClick={() => setOpen(false)}
+          >
+            <span className="bs-staff-menu__title">Panel Planner</span>
+            <span className="bs-staff-menu__sub">
+              Employee Panel Design Studio
+            </span>
+          </a>
+          <a
+            href="https://wiring-staff.rwas.team/protected-projects"
+            className="bs-staff-menu__item"
+            onClick={() => setOpen(false)}
+          >
+            <span className="bs-staff-menu__title">Wiring Planner</span>
+            <span className="bs-staff-menu__sub">
+              Employee Wiring Projects &amp; Editor
+            </span>
+          </a>
           <Link
             href="/seller-review"
             className="bs-staff-menu__item"
